@@ -250,9 +250,9 @@ impl Embedder {
         let out: Mutex<Vec<Vec<f32>>> = Mutex::new(vec![Vec::new(); texts.len()]);
         let failed: Mutex<Option<String>> = Mutex::new(None);
 
-        std::thread::scope(|s| {
+        index_pool().scope(|s| {
             for _ in 0..workers.max(1) {
-                s.spawn(|| loop {
+                s.spawn(|_| loop {
                     let b = next.fetch_add(1, Ordering::Relaxed);
                     let Some(ids) = batches.get(b) else { break };
                     if failed.lock().unwrap_or_else(|e| e.into_inner()).is_some() {
@@ -282,6 +282,34 @@ impl Embedder {
         Ok(out.into_inner().unwrap_or_else(|e| e.into_inner()))
     }
 }
+
+/// Indexing's own threads: half the cores, at Windows' background priority (lower CPU, disk
+/// and memory priority). candle's matrix math runs in the pool that calls it, so all indexing
+/// work only gets the CPU the reader isn't using: page turns and rendering never wait for it.
+fn index_pool() -> &'static rayon::ThreadPool {
+    static POOL: OnceLock<rayon::ThreadPool> = OnceLock::new();
+    POOL.get_or_init(|| {
+        let cores = std::thread::available_parallelism().map_or(4, |n| n.get());
+        rayon::ThreadPoolBuilder::new()
+            .num_threads((cores / 2).max(2))
+            .thread_name(|i| format!("ask-index-{i}"))
+            .start_handler(|_| background_priority())
+            .build()
+            .expect("could not start the indexing threads")
+    })
+}
+
+#[cfg(windows)]
+fn background_priority() {
+    use windows::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_MODE_BACKGROUND_BEGIN};
+    // Safety: only changes the calling thread's own scheduling priority.
+    unsafe {
+        let _ = SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_BEGIN);
+    }
+}
+
+#[cfg(not(windows))]
+fn background_priority() {}
 
 /// Chunks per batch when embedding a book (16 beat 32 and 64 in the embedding_speed benchmark).
 pub const EMBED_BATCH: usize = 16;

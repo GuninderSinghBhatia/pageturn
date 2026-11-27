@@ -58,15 +58,30 @@ pub fn page_texts(path: &Path) -> Result<Vec<String>, String> {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        // CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS: reading a book in the background
+        // must never slow down the reader.
+        cmd.creation_flags(0x0800_0000 | 0x0000_4000);
     }
     let out = cmd.output().map_err(|e| format!("could not read the PDF: {e}"))?;
     if !out.status.success() {
-        let why = String::from_utf8_lossy(&out.stderr);
-        let why = why.lines().last().unwrap_or("unsupported PDF").trim();
-        return Err(format!("could not read the PDF's text ({why})"));
+        return Err(format!(
+            "could not read the PDF's text ({})",
+            failure_reason(&String::from_utf8_lossy(&out.stderr))
+        ));
     }
     serde_json::from_slice(&out.stdout).map_err(|e| format!("could not read the PDF's text: {e}"))
+}
+
+/// The helper's own error line: a panic prints "thread ... panicked at <place>:", then the
+/// message, then a "note: run with RUST_BACKTRACE" footer that says nothing about the book.
+pub fn failure_reason(stderr: &str) -> String {
+    let lines: Vec<&str> = stderr.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    if let Some(i) = lines.iter().position(|l| l.contains(" panicked at ")) {
+        let place = lines[i].rsplit(['/', '\\']).next().unwrap_or("").trim_end_matches(':');
+        let message = lines.get(i + 1).filter(|m| !m.starts_with("note:")).copied().unwrap_or("panic");
+        return format!("{message} in {place}");
+    }
+    lines.iter().rev().find(|l| !l.starts_with("note:")).copied().unwrap_or("unsupported PDF").to_string()
 }
 
 #[cfg(test)]
@@ -141,6 +156,16 @@ mod tests {
         let mut bytes = Vec::new();
         doc.save_to(&mut bytes).unwrap();
         bytes
+    }
+
+    #[test]
+    fn a_crash_is_reported_by_its_message_not_the_backtrace_footer() {
+        let stderr = "thread 'main' (50328) panicked at C:\\Users\\x\\.cargo\\registry\\src\\cff-parser-0.1.0\\src\\encoding.rs:150:37:\n\
+                      explicit panic\n\
+                      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n";
+        assert_eq!(super::failure_reason(stderr), "explicit panic in encoding.rs:150:37");
+        assert_eq!(super::failure_reason("Invalid file header\n"), "Invalid file header");
+        assert_eq!(super::failure_reason(""), "unsupported PDF");
     }
 
     #[test]

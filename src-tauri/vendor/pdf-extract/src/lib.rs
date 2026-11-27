@@ -409,21 +409,26 @@ impl<'a> PdfSimpleFont<'a> {
                     let subtype = get_name_string(doc, &s.dict, b"Subtype");
                     dlog!("font file {}, {:?}", subtype, s);
                     let s = get_contents(s);
-                    if subtype == "Type1C" {
-                        let table = cff_parser::Table::parse(&s).unwrap();
+                    // PageTurn patch: a font program cff-parser can't read no longer panics
+                    // (which failed the whole book): it is skipped and the font keeps its other
+                    // character maps. cff-parser 0.1.0 panics in get_table() on Expert-encoded
+                    // fonts, so those are skipped too.
+                    let table = if subtype == "Type1C" { cff_parser::Table::parse(&s) } else { None };
+                    if let Some(table) = table.filter(|t| !matches!(t.encoding.kind, cff_parser::EncodingKind::Expert)) {
                         let charset = table.charset.get_table();
                         let encoding = table.encoding.get_table();
                         let mut mapping = HashMap::new();
                         for i in 0..encoding.len().min(charset.len()) {
                             let cid = encoding[i];
                             let sid = charset[i];
-                            let name = cff_parser::string_by_id(&table, sid).unwrap();
+                            let Some(name) = cff_parser::string_by_id(&table, sid) else { continue };
                             let unicode = glyphnames::name_to_unicode(&name).or_else(|| {
                                 zapfglyphnames::zapfdigbats_names_to_unicode(name)
                             });
                             if let Some(unicode) = unicode {
-                                let str = String::from_utf16(&[unicode]).unwrap();
-                                mapping.insert(cid as u32, str);
+                                if let Ok(str) = String::from_utf16(&[unicode]) {
+                                    mapping.insert(cid as u32, str);
+                                }
                             }
                         }
                         unicode_map = Some(mapping);

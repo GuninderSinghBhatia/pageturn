@@ -76,6 +76,11 @@ pub fn status(state: &AppState, book_id: &str) -> Value {
 
 /// Queues books that aren't indexed yet. A book that failed before waits for `retry` (or for
 /// its file to move), so a broken PDF isn't read again at every start.
+/// Stored with a failure instead of the model name: which app version failed to index it.
+fn failure_tag() -> String {
+    format!("{}@{}", models::EMBEDDER.name, env!("CARGO_PKG_VERSION"))
+}
+
 pub fn enqueue(app: &AppHandle, books: Vec<(String, String)>, retry: bool) {
     let state = app.state::<AppState>();
     let mut added = false;
@@ -85,11 +90,13 @@ pub fn enqueue(app: &AppHandle, books: Vec<(String, String)>, retry: bool) {
             if q.live.contains_key(&id) || up_to_date(&state, &id, &path) {
                 continue;
             }
-            let failed_same_file = matches!(
+            // A failed book is retried by hand (Try again), or once after an app update, which
+            // may have fixed what made it fail.
+            let failed_here_before = matches!(
                 state.with_db(|c| Ok(store::indexed(c, &id)?)),
-                Ok(Some(i)) if i.state == "failed" && i.path == path
+                Ok(Some(i)) if i.state == "failed" && i.path == path && i.model == failure_tag()
             );
-            if failed_same_file && !retry {
+            if failed_here_before && !retry {
                 continue;
             }
             q.live.insert(id.clone(), Live::Queued);
@@ -119,7 +126,7 @@ pub fn enqueue(app: &AppHandle, books: Vec<(String, String)>, retry: bool) {
                 Err(e) => {
                     log::warn!("Ask: could not index book {id}: {e}");
                     let _ = state.with_db(|c| {
-                        Ok(store::save_failure(c, &id, &path, models::EMBEDDER.name, &e)?)
+                        Ok(store::save_failure(c, &id, &path, &failure_tag(), &e)?)
                     });
                 }
             }
