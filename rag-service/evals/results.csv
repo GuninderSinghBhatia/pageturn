@@ -12,3 +12,5 @@ time,label,mode,hit_rate,within_1_page,refused_offtopic,avg_pages_covered,avg_re
 2026-11-30T04:20:55,mm-fusion-image_questions,fusion,0.667,0.833,0/0,3.0,0.25,0
 2026-11-30T04:21:37,mm-multimodal-questions,multimodal,0.840,0.880,4/4,3.0,0.83,0
 2026-11-30T04:22:15,mm-multimodal-image_questions,multimodal,0.833,0.917,0/0,3.0,1.26,0
+2026-11-30T04:30:02,mm-captions-questions,multimodal,0.840,0.880,4/4,3.0,0.83,0
+2026-11-30T04:30:38,mm-captions-image_questions,multimodal,0.833,0.917,0/0,3.0,1.18,0
