@@ -1,0 +1,5 @@
+# 24 parallel rustc jobs on a 16 GB machine exhausted memory ("paging file is
+# too small", os error 1455) and left corrupt .rlib files behind. 8 jobs keeps
+# the heavy crates (candle/gemm, tokenizers) from overlapping too much.
+[build]
+jobs = 8

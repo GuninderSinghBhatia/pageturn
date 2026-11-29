@@ -91,6 +91,13 @@ opt-level = 3
 [profile.dev.package.type1-encoding-parser]
 opt-level = 3
 
+# Keep the app crate's dev artifacts small: full debug info pushed target/ past
+# 30 GB (1 GB .lib files + hundreds of MB of .pdb per build). Line tables keep
+# panic messages useful. Incremental stays on (the default) so Rust edits
+# rebuild fast; with full debug info gone its cache stays far smaller.
+[profile.dev]
+debug = "line-tables-only"
+
 # The models' math runs at full speed; the rest of the app stays optimized for size.
 [profile.release.package.gemm]
 opt-level = 3
