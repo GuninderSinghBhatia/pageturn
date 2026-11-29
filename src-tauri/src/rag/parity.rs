@@ -95,9 +95,10 @@ fn hit_at_3_matches_python() {
         chunks.len(),
         started.elapsed().as_secs_f32() - read_s
     );
-    let book = store::BookIndex { chunks, vecs };
+    let book = store::BookIndex::new(chunks, vecs);
 
     let (mut plain, mut graded, mut total) = (0, 0, 0);
+    let (mut fused, mut fused_graded) = (0, 0);
     for q in evals["questions"].as_array().unwrap() {
         if q["answerable"] != true {
             continue;
@@ -126,6 +127,22 @@ fn hit_at_3_matches_python() {
         let kept: Vec<i64> = scored.iter().filter(|s| s.0 > 0.0).take(3).map(|s| s.1).collect();
         graded += kept.contains(&want) as usize;
 
+        // Hybrid: vector + BM25 fused, alone (3) and as the grader's 8 candidates (what Ask uses).
+        let fused3: Vec<i64> =
+            store::hybrid_search(&book, &qv, question, 3, None).iter().map(|&i| book.chunks[i].page).collect();
+        fused += fused3.contains(&want) as usize;
+        let cand = store::hybrid_search(&book, &qv, question, 8, None);
+        let ctexts: Vec<String> = cand.iter().map(|&i| book.chunks[i].text.clone()).collect();
+        let mut cscored: Vec<(f32, i64)> = reranker
+            .score(question, &ctexts)
+            .unwrap()
+            .into_iter()
+            .zip(cand.iter().map(|&i| book.chunks[i].page))
+            .collect();
+        cscored.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let fkept: Vec<i64> = cscored.iter().filter(|s| s.0 > 0.0).take(3).map(|s| s.1).collect();
+        fused_graded += fkept.contains(&want) as usize;
+
         println!(
             "q{:>2} want p.{want:<4} vector {:?} {} | graded {:?}",
             q["id"],
@@ -135,12 +152,15 @@ fn hit_at_3_matches_python() {
         );
     }
     println!("hit@3 vector {plain}/{total}, graded {graded}/{total} (Python: vector 20/25, rerank 21/25)");
+    println!("hit@3 hybrid {fused}/{total}, hybrid graded {fused_graded}/{total} (Python fusion: 22/25)");
     // Ask uses the graded search, so it must do at least as well as Python's. Plain search
     // (only used before the grader model is downloaded) may lose one near-tie: the two PDF
     // readers break a few lines differently, which can swap the 3rd result (2026-11-27: q4
     // gets p.192 where Python gets p.191).
     assert!(graded >= 21, "graded search finds fewer pages than Python's 21/25: {graded}/{total}");
     assert!(plain >= 19, "plain search is more than one below Python's 20/25: {plain}/{total}");
+    // Ask's candidates now come from hybrid search (2026-11-30: hybrid graded 22/25).
+    assert!(fused_graded >= 22, "hybrid + grader found fewer pages than 22/25: {fused_graded}/{total}");
 }
 
 /// Embedding speed: batch by batch in book order (the old way) vs `embed_all` with several

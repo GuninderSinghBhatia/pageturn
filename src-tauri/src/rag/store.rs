@@ -1,6 +1,7 @@
 //! Where Ask's index lives: two tables in the app's own SQLite file (migration 006), plus an
 //! in-memory copy of the open book's vectors for search. A book has a few thousand chunks, so
 //! comparing the question with every chunk takes milliseconds; no vector index is needed.
+use super::keyword;
 use rusqlite::{params, Connection, OptionalExtension};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -13,10 +14,20 @@ pub struct Chunk {
     pub text: String,
 }
 
-/// One book's chunks and their vectors, row by row (`vecs` holds DIM floats per chunk).
+/// One book's chunks, their vectors row by row (`vecs` holds DIM floats per chunk), and the
+/// keyword index over their text.
 pub struct BookIndex {
     pub chunks: Vec<Chunk>,
     pub vecs: Vec<f32>,
+    pub bm25: keyword::Bm25,
+}
+
+impl BookIndex {
+    pub fn new(chunks: Vec<Chunk>, vecs: Vec<f32>) -> Self {
+        let texts: Vec<&str> = chunks.iter().map(|c| c.text.as_str()).collect();
+        let bm25 = keyword::Bm25::new(&texts);
+        BookIndex { chunks, vecs, bm25 }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -120,7 +131,7 @@ fn load(c: &Connection, book_id: &str) -> rusqlite::Result<BookIndex> {
         chunks.push(Chunk { page, text });
         vecs.extend(v);
     }
-    Ok(BookIndex { chunks, vecs })
+    Ok(BookIndex::new(chunks, vecs))
 }
 
 fn cache() -> &'static Mutex<HashMap<String, Arc<BookIndex>>> {
@@ -164,6 +175,17 @@ pub fn search(book: &BookIndex, query: &[f32], k: usize, max_page: Option<i64>) 
     scored.sort_by(|a, b| b.1.total_cmp(&a.1));
     scored.truncate(k);
     scored
+}
+
+/// The `k` best chunks for a question by vector and keyword search together (Reciprocal Rank
+/// Fusion), best first, among chunks on pages up to `max_page`. `query` is the question's vector.
+pub fn hybrid_search(book: &BookIndex, query: &[f32], text: &str, k: usize, max_page: Option<i64>) -> Vec<usize> {
+    let pool = keyword::FUSION_POOL;
+    let vector: Vec<usize> = search(book, query, pool, max_page).into_iter().map(|h| h.0).collect();
+    let allowed = |i: usize| max_page.map_or(true, |m| book.chunks[i].page <= m);
+    let words: Vec<usize> =
+        book.bm25.top(&keyword::tokens(text), pool, allowed).into_iter().map(|h| h.0).collect();
+    keyword::fuse(&[vector, words], k)
 }
 
 /// Chunks up to `max_page` whose text contains `name` exactly (Who is this?), in page order.
@@ -212,6 +234,10 @@ mod tests {
         // Spoiler Shield: page 9 is past the reader.
         assert_eq!(search(&b, &q, 2, Some(5))[0].0, 0);
         assert_eq!(mentions(&b, "LoRA", 5), vec![0, 1]);
+        // Fusion: "QLoRA" is only found by its word (the vector points elsewhere), and still
+        // makes the top 2; the Spoiler Shield applies to the keyword side too.
+        assert!(hybrid_search(&b, &q, "QLoRA", 2, None).contains(&1));
+        assert!(!hybrid_search(&b, &q, "RLHF", 3, Some(5)).contains(&2));
         forget("b");
     }
 

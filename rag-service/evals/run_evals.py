@@ -1,6 +1,6 @@
 """Scores a retriever against evals/questions.json.
 
-Run from rag-service/:   python -m evals.run_evals <vector|tree|hybrid> [label]
+Run from rag-service/:   python -m evals.run_evals <vector|bm25|fusion|tree|hybrid> [label]
 
 hit rate   the expected page is inside one of the 3 returned passages' page ranges. For vector and
            hybrid a passage is one page; for tree it is a whole section, so tree gets an easier

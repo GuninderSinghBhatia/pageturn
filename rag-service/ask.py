@@ -60,15 +60,18 @@ def retrieve(question: str, mode: str | None = None, where: dict | None = None, 
 
     mode: "vector" (similarity search), "tree" (an LLM picks sections from the table of contents)
     or "hybrid" (tree narrows the page range, then vector search inside it), "graph" (walk the
-    Neo4j graph, see graph/retrieve.py) or "vector+graph" (both, merged). Defaults to the
+    Neo4j graph, see graph/retrieve.py), "vector+graph" (both, merged), "bm25" (keyword search)
+    or "fusion" (vector + bm25 merged by rank, see keyword_search.py). Defaults to the
     RAG_RETRIEVER setting, then "vector". where: optional Chroma metadata filter.
     max_page: Spoiler Shield, nothing after this page is returned (any mode).
     book_id: only this book's passages. The tree and graph indexes exist for book1 only, so any
-    other book uses vector search.
+    other book uses vector search (bm25 and fusion work on any book).
     """
     mode = mode or os.getenv("RAG_RETRIEVER", "vector")
-    if book_id != DEFAULT_BOOK:
+    if book_id != DEFAULT_BOOK and mode not in ("bm25", "fusion"):
         mode = "vector"
+    if mode in ("bm25", "fusion"):
+        return retrieve_keyword(question, mode, k, max_page, book_id)
     if mode in ("graph", "vector+graph"):
         from graph import retrieve as graph_retrieve  # imported here: graph imports this module too
 
@@ -88,9 +91,45 @@ def retrieve(question: str, mode: str | None = None, where: dict | None = None, 
         query_embeddings=[embed], n_results=k, where=where
     )
     final = []
-    for text , metadata in zip(results["documents"][0],results["metadatas"][0]) : 
+    for text , metadata in zip(results["documents"][0],results["metadatas"][0]) :
         final.append({"text":text,"metadata":metadata})
     return final
+
+
+_keyword_index: dict = {}  # book_id -> (passage count, ids, docs, metadatas, Bm25)
+
+
+def keyword_index(book_id: str):
+    """The book's passages and their BM25 index, built once per book (rebuilt if the count changes)."""
+    import keyword_search
+
+    where = {"book_id": book_id} if book_id else None
+    count = len(collection.get(where=where, include=[])["ids"])
+    cached = _keyword_index.get(book_id)
+    if cached is None or cached[0] != count:
+        got = collection.get(where=where, include=["documents", "metadatas"])
+        cached = (count, got["ids"], got["documents"], got["metadatas"], keyword_search.Bm25(got["documents"]))
+        _keyword_index[book_id] = cached
+    return cached
+
+
+def retrieve_keyword(question: str, mode: str, k: int, max_page: int | None, book_id: str | None) -> list[dict]:
+    """mode "bm25": keyword search. mode "fusion": vector + BM25 merged with Reciprocal Rank Fusion."""
+    import keyword_search as ks
+
+    _, ids, docs, metas, bm25 = keyword_index(book_id)
+    allowed = None if max_page is None else (lambda i: metas[i]["page"] <= max_page)
+    pool = k if mode == "bm25" else ks.FUSION_POOL
+    keyword_hits = [i for i, _ in bm25.top(ks.tokens(question), pool, allowed)]
+    if mode == "bm25":
+        picked = keyword_hits
+    else:
+        position = {chunk_id: i for i, chunk_id in enumerate(ids)}
+        vec = collection.query(query_embeddings=[model.encode(question, show_progress_bar=False)],
+                               n_results=ks.FUSION_POOL, where=book_where(book_id, max_page), include=[])
+        vector_hits = [position[c] for c in vec["ids"][0] if c in position]
+        picked = ks.fuse([vector_hits, keyword_hits], k)
+    return [{"text": docs[i], "metadata": metas[i]} for i in picked]
 
 
 

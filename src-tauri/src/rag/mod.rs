@@ -4,6 +4,7 @@
 //! - `chunk`: the same 500/100 chunks as the Python service
 //! - `models`: MiniLM embeddings + a cross-encoder grader, downloaded on first use, run on the CPU
 //! - `store`: chunks and vectors in the app's SQLite file; search is a dot product per chunk
+//! - `keyword`: BM25 keyword search, fused with vector search (hybrid search)
 //! - `index`: the background indexing queue and its status
 //! - `answer`: Self-RAG (grade, route/rewrite, ground) through the reader's own AI from Settings
 //!
@@ -12,6 +13,7 @@
 pub mod answer;
 pub mod chunk;
 pub mod index;
+pub mod keyword;
 pub mod models;
 #[cfg(test)]
 mod parity;

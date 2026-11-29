@@ -3,7 +3,7 @@
 //! The Python service's flow (rag-service/selfrag), reordered because search here is local
 //! and free:
 //!
-//!   Spoiler Shield → search (8 chunks, up to the reader's page) → grade (cross-encoder)
+//!   Spoiler Shield → hybrid search (8 chunks, vector + BM25, up to the reader's page) → grade (cross-encoder)
 //!     ├ kept some → answer → ground ─ unsupported claims? → answer once more, told what to drop
 //!     └ kept none → ONE LLM call: chat reply, or a rewritten query
 //!                     ├ chat → reply, no pages
@@ -228,8 +228,9 @@ async fn ask_inner(state: &AppState, book_id: &str, question: &str, page: i64) -
         }
     }
 
-    let ids = |hits: Vec<(usize, f32)>| hits.into_iter().map(|h| h.0).collect::<Vec<_>>();
-    let mut kept = grade(state, &book, question, None, &ids(store::search(&book, &q, CANDIDATES, Some(page)))).await;
+    // Candidates come from vector + keyword search fused (hybrid), then the grader keeps the best.
+    let found = store::hybrid_search(&book, &q, question, CANDIDATES, Some(page));
+    let mut kept = grade(state, &book, question, None, &found).await;
     let mut query = question.to_string();
     if kept.is_empty() {
         match read_route(&llm(state, &route_or_rewrite_prompt(question)).await?, question) {
@@ -237,7 +238,8 @@ async fn ask_inner(state: &AppState, book_id: &str, question: &str, page: i64) -
             Route::Query(rewritten) => {
                 query = rewritten;
                 let q2 = embed(state, &query).await?;
-                kept = grade(state, &book, question, Some(query.as_str()), &ids(store::search(&book, &q2, CANDIDATES, Some(page)))).await;
+                let found = store::hybrid_search(&book, &q2, &query, CANDIDATES, Some(page));
+                kept = grade(state, &book, question, Some(query.as_str()), &found).await;
             }
         }
         if kept.is_empty() {
