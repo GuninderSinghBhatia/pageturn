@@ -32,3 +32,10 @@ def test_fuse_rewards_passages_found_by_both_lists():
 
 def test_fuse_keeps_order_for_a_single_list():
     assert fuse([[5, 2, 8]], 3) == [5, 2, 8]
+
+
+def test_fuse_weight_lets_one_list_win():
+    # Unweighted, 7 (2nd in both lists) beats 5 (1st in the third list only); weight 2 turns that round.
+    rankings = [[1, 7], [9, 7], [5]]
+    assert fuse(rankings, 1) == [7]
+    assert fuse(rankings, 1, weights=[1, 1, 2]) == [5]

@@ -72,12 +72,12 @@ class Bm25:
         return sorted(scores.items(), key=lambda s: (-s[1], s[0]))[:k]
 
 
-def fuse(rankings: list[list], k: int) -> list:
-    """Reciprocal Rank Fusion: items best first by the sum of 1/(RRF_K + rank) over the lists
-    (rank starts at 1). Ties keep the order items were first seen in."""
+def fuse(rankings: list[list], k: int, weights: list[float] | None = None) -> list:
+    """Reciprocal Rank Fusion: items best first by the sum of weight/(RRF_K + rank) over the lists
+    (rank starts at 1; every weight is 1 unless given). Ties keep the order items were first seen in."""
     scores: dict = {}
-    for ranking in rankings:
+    for ranking, weight in zip(rankings, weights or [1.0] * len(rankings)):
         for rank, item in enumerate(ranking, start=1):
-            scores[item] = scores.get(item, 0.0) + 1.0 / (RRF_K + rank)
+            scores[item] = scores.get(item, 0.0) + weight / (RRF_K + rank)
     order = {item: n for n, item in enumerate(scores)}
     return sorted(scores, key=lambda item: (-scores[item], order[item]))[:k]

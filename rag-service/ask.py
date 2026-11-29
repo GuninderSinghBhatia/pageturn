@@ -140,7 +140,8 @@ def retrieve_keyword(question: str, mode: str, k: int, max_page: int | None, boo
                 picture_hits.append(chunk)
                 pictures[chunk] = path
         rankings.append(picture_hits)
-    picked = ks.fuse(rankings, k)
+    weights = [1.0, 1.0, picture_weight()][:len(rankings)]
+    picked = ks.fuse(rankings, k, weights)
     return [{"text": docs[i], "metadata": {**metas[i], "image": pictures[i]} if i in pictures else metas[i]}
             for i in picked]
 
@@ -149,6 +150,12 @@ def retrieve_keyword(question: str, mode: str, k: int, max_page: int | None, boo
 # The answer model reads text only, so a picture hit stands for a text chunk on the picture's page.
 KEYWORD_MODES = ("bm25", "fusion", "multimodal")
 PICTURE_POOL = 10  # closest pictures turned into chunks (the test book has 161 pictures)
+PICTURE_WEIGHT = 1.0  # how much the picture list counts in the fusion; the text lists count 1
+
+
+def picture_weight() -> float:
+    """PICTURE_WEIGHT, or the RAG_PICTURE_WEIGHT setting (for eval sweeps)."""
+    return float(os.getenv("RAG_PICTURE_WEIGHT", PICTURE_WEIGHT))
 _picture_state: dict = {}
 
 
