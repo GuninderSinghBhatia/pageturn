@@ -61,16 +61,17 @@ def retrieve(question: str, mode: str | None = None, where: dict | None = None, 
     mode: "vector" (similarity search), "tree" (an LLM picks sections from the table of contents)
     or "hybrid" (tree narrows the page range, then vector search inside it), "graph" (walk the
     Neo4j graph, see graph/retrieve.py), "vector+graph" (both, merged), "bm25" (keyword search)
-    or "fusion" (vector + bm25 merged by rank, see keyword_search.py). Defaults to the
+    or "fusion" (vector + bm25 merged by rank, see keyword_search.py), "multimodal" (fusion plus
+    the book's pictures, see index_images.py). Defaults to the
     RAG_RETRIEVER setting, then "vector". where: optional Chroma metadata filter.
     max_page: Spoiler Shield, nothing after this page is returned (any mode).
     book_id: only this book's passages. The tree and graph indexes exist for book1 only, so any
-    other book uses vector search (bm25 and fusion work on any book).
+    other book uses vector search (bm25, fusion and multimodal work on any book).
     """
     mode = mode or os.getenv("RAG_RETRIEVER", "vector")
-    if book_id != DEFAULT_BOOK and mode not in ("bm25", "fusion"):
+    if book_id != DEFAULT_BOOK and mode not in KEYWORD_MODES:
         mode = "vector"
-    if mode in ("bm25", "fusion"):
+    if mode in KEYWORD_MODES:
         return retrieve_keyword(question, mode, k, max_page, book_id)
     if mode in ("graph", "vector+graph"):
         from graph import retrieve as graph_retrieve  # imported here: graph imports this module too
@@ -114,7 +115,8 @@ def keyword_index(book_id: str):
 
 
 def retrieve_keyword(question: str, mode: str, k: int, max_page: int | None, book_id: str | None) -> list[dict]:
-    """mode "bm25": keyword search. mode "fusion": vector + BM25 merged with Reciprocal Rank Fusion."""
+    """mode "bm25": keyword search. mode "fusion": vector + BM25 merged with Reciprocal Rank Fusion.
+    mode "multimodal": fusion plus a third list made from the pictures closest to the question."""
     import keyword_search as ks
 
     _, ids, docs, metas, bm25 = keyword_index(book_id)
@@ -122,14 +124,77 @@ def retrieve_keyword(question: str, mode: str, k: int, max_page: int | None, boo
     pool = k if mode == "bm25" else ks.FUSION_POOL
     keyword_hits = [i for i, _ in bm25.top(ks.tokens(question), pool, allowed)]
     if mode == "bm25":
-        picked = keyword_hits
-    else:
-        position = {chunk_id: i for i, chunk_id in enumerate(ids)}
-        vec = collection.query(query_embeddings=[model.encode(question, show_progress_bar=False)],
-                               n_results=ks.FUSION_POOL, where=book_where(book_id, max_page), include=[])
-        vector_hits = [position[c] for c in vec["ids"][0] if c in position]
-        picked = ks.fuse([vector_hits, keyword_hits], k)
-    return [{"text": docs[i], "metadata": metas[i]} for i in picked]
+        return [{"text": docs[i], "metadata": metas[i]} for i in keyword_hits]
+
+    position = {chunk_id: i for i, chunk_id in enumerate(ids)}
+    vec = collection.query(query_embeddings=[model.encode(question, show_progress_bar=False)],
+                           n_results=ks.FUSION_POOL, where=book_where(book_id, max_page), include=[])
+    vector_hits = [position[c] for c in vec["ids"][0] if c in position]
+    rankings = [vector_hits, keyword_hits]
+    pictures: dict[int, str] = {}  # chunk index -> picture file, for chunks a picture brought in
+    if mode == "multimodal":
+        picture_hits = []
+        for page, path in picture_pages(question, book_id, max_page, PICTURE_POOL):
+            chunk = page_chunk(page, metas, vector_hits + keyword_hits)
+            if chunk is not None and chunk not in picture_hits:
+                picture_hits.append(chunk)
+                pictures[chunk] = path
+        rankings.append(picture_hits)
+    picked = ks.fuse(rankings, k)
+    return [{"text": docs[i], "metadata": {**metas[i], "image": pictures[i]} if i in pictures else metas[i]}
+            for i in picked]
+
+
+# --- Pictures (multimodal) -------------------------------------------------------------------------
+# The answer model reads text only, so a picture hit stands for a text chunk on the picture's page.
+KEYWORD_MODES = ("bm25", "fusion", "multimodal")
+PICTURE_POOL = 10  # closest pictures turned into chunks (the test book has 161 pictures)
+_picture_state: dict = {}
+
+
+def _pictures():
+    """The book_images collection (see index_images.py)."""
+    if "collection" not in _picture_state:
+        import index_images
+
+        _picture_state["collection"] = index_images.image_collection()
+    return _picture_state["collection"]
+
+
+def _picture_model():
+    """Qwen3-VL-Embedding, loaded on first use only (about 4 GB)."""
+    if "model" not in _picture_state:
+        import index_images
+
+        _picture_state["model"] = index_images.load_model()
+    return _picture_state["model"]
+
+
+def picture_pages(question: str, book_id: str | None, max_page: int | None, n: int) -> list[tuple[int, str]]:
+    """(page, picture file) for the n pictures closest to the question, best first.
+    Empty when the book has no indexed pictures (the model is then never loaded)."""
+    pictures = _pictures()
+    where = book_where(book_id, max_page)
+    if not pictures.get(where=where, limit=1, include=[])["ids"]:
+        return []
+    qwen = _picture_model()
+    # The model card's search instruction for questions, when the model ships one.
+    prompt = {"prompt_name": "query"} if "query" in (getattr(qwen, "prompts", None) or {}) else {}
+    query = qwen.encode(question, show_progress_bar=False, **prompt)
+    found = pictures.query(query_embeddings=[query], n_results=n, where=where, include=["metadatas"])
+    return [(m["page"], m["path"]) for m in found["metadatas"][0]]
+
+
+def page_chunk(page: int, metas: list[dict], ranked: list[int]) -> int | None:
+    """The chunk that stands for a picture on `page`: the one ranked highest by the text searches,
+    else the page's first chunk; None when the page has no text."""
+    on_page = [i for i, m in enumerate(metas) if m["page"] == page]
+    if not on_page:
+        return None
+    for i in ranked:
+        if i in on_page:
+            return i
+    return on_page[0]
 
 
 

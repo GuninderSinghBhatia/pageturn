@@ -1,6 +1,8 @@
 """Scores a retriever against evals/questions.json.
 
-Run from rag-service/:   python -m evals.run_evals <vector|bm25|fusion|tree|hybrid> [label]
+Run from rag-service/:   python -m evals.run_evals <vector|bm25|fusion|multimodal|tree|hybrid> [label] [questions file]
+
+questions file defaults to questions.json; image_questions.json holds questions answered by figures.
 
 hit rate   the expected page is inside one of the 3 returned passages' page ranges. For vector and
            hybrid a passage is one page; for tree it is a whole section, so tree gets an easier
@@ -17,6 +19,7 @@ from pathlib import Path
 
 mode = sys.argv[1] if len(sys.argv) > 1 else "vector"
 label = sys.argv[2] if len(sys.argv) > 2 else ""
+questions_file = sys.argv[3] if len(sys.argv) > 3 else "questions.json"
 os.environ["RAG_RETRIEVER"] = mode  # ask_question reads this when it retrieves
 
 import retrievers  # noqa: E402
@@ -24,7 +27,7 @@ import tree  # noqa: E402
 from ask import ask_question, retrieve  # noqa: E402
 
 EVALS = Path(__file__).parent
-data = json.load(open(EVALS / "questions.json", encoding='utf-8'))
+data = json.load(open(EVALS / questions_file, encoding='utf-8'))
 questions = data["questions"]
 
 

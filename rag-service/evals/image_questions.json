@@ -1,0 +1,18 @@
+{
+  "book": "AI Engineering (Chip Huyen), same PDF as questions.json",
+  "notes": "Questions answered by a figure. page = the 1-based PDF page holding the figure (data/images/book1/p<page>-0.png). figure_answer = what the figure shows; checked by eye on 2026-11-30 and checked to be absent from the page's text layer (only the figure caption is in the text index). Exception: 112's answer is also in the page text; it is a control.",
+  "questions": [
+    {"id": 101, "question": "What percentage of open source AI applications on GitHub are coding apps?", "page": 63, "figure_answer": "Coding 30.4% (largest slice)", "answerable": true},
+    {"id": 102, "question": "What share of enterprises deploy LLMs for text summarization?", "page": 64, "figure_answer": "62%", "answerable": true},
+    {"id": 103, "question": "How much time does generative AI save developers on code documentation?", "page": 67, "figure_answer": "45-50%", "answerable": true},
+    {"id": 104, "question": "Which kind of website makes up the biggest share of the C4 dataset?", "page": 132, "figure_answer": "Business & Industrial, 16%", "answerable": true},
+    {"id": 105, "question": "What fraction of the tasks used to finetune InstructGPT were generation tasks?", "page": 174, "figure_answer": "Generation 45.6%", "answerable": true},
+    {"id": 106, "question": "How many S&P 500 companies mentioned AI on earnings calls in the second quarter of 2023?", "page": 53, "figure_answer": "177", "answerable": true},
+    {"id": 107, "question": "Which task type has the most tasks in the Super-NaturalInstructions benchmark?", "page": 49, "figure_answer": "Translation (largest bubble)", "answerable": true},
+    {"id": 108, "question": "Which model scored highest on TruthfulQA adversarial questions?", "page": 336, "figure_answer": "gpt-4 RLHF, about 60%", "answerable": true},
+    {"id": 109, "question": "What is the most common primary reason enterprises choose open source models?", "page": 372, "figure_answer": "Control, 60% as primary reason", "answerable": true},
+    {"id": 110, "question": "Which category has the most open source AI engineering repositories?", "page": 240, "figure_answer": "Modeling & training (about 120)", "answerable": true},
+    {"id": 111, "question": "Around what year will models use up the stock of public text data for training?", "page": 166, "figure_answer": "about 2028 (median date of full stock utilization)", "answerable": true},
+    {"id": 112, "question": "Which language did GPT-4 get the lowest pass rate on for the MGSM math questions?", "page": 129, "figure_answer": "Burmese / Amharic (0%)", "answerable": true}
+  ]
+}
