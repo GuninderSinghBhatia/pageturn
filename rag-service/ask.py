@@ -132,9 +132,10 @@ def retrieve_keyword(question: str, mode: str, k: int, max_page: int | None, boo
     vector_hits = [position[c] for c in vec["ids"][0] if c in position]
     rankings = [vector_hits, keyword_hits]
     pictures: dict[int, str] = {}  # chunk index -> picture file, for chunks a picture brought in
-    if mode == "multimodal":
+    found = picture_pages(question, book_id, max_page, PICTURE_POOL) if mode == "multimodal" else []
+    if stands_out(found):  # only figure questions get a picture list, see PICTURE_GAP
         picture_hits = []
-        for page, path in picture_pages(question, book_id, max_page, PICTURE_POOL):
+        for page, path, _ in found:
             chunk = page_chunk(page, metas, vector_hits + keyword_hits)
             if chunk is not None and chunk not in picture_hits:
                 picture_hits.append(chunk)
@@ -150,7 +151,17 @@ def retrieve_keyword(question: str, mode: str, k: int, max_page: int | None, boo
 # The answer model reads text only, so a picture hit stands for a text chunk on the picture's page.
 KEYWORD_MODES = ("bm25", "fusion", "multimodal")
 PICTURE_POOL = 10  # closest pictures turned into chunks (the test book has 161 pictures)
-PICTURE_WEIGHT = 1.0  # how much the picture list counts in the fusion; the text lists count 1
+PICTURE_WEIGHT = 2.0  # how much the picture list counts in the fusion; the text lists count 1
+# A question gets the picture list only when its best picture is clearly closer than the second best
+# (distance gap >= PICTURE_GAP). On the eval questions, figure questions had gaps of 0.07-0.30 and
+# text questions 0.00-0.07, so without this check pictures crowd out text answers.
+PICTURE_GAP = 0.1
+
+
+def stands_out(found: list[tuple[int, str, float]]) -> bool:
+    """True when the closest picture is at least PICTURE_GAP (or RAG_PICTURE_GAP) closer than the next."""
+    gap = float(os.getenv("RAG_PICTURE_GAP", PICTURE_GAP))
+    return len(found) >= 2 and found[1][2] - found[0][2] >= gap
 
 
 def picture_weight() -> float:
@@ -177,8 +188,8 @@ def _picture_model():
     return _picture_state["model"]
 
 
-def picture_pages(question: str, book_id: str | None, max_page: int | None, n: int) -> list[tuple[int, str]]:
-    """(page, picture file) for the n pictures closest to the question, best first.
+def picture_pages(question: str, book_id: str | None, max_page: int | None, n: int) -> list[tuple[int, str, float]]:
+    """(page, picture file, distance) for the n pictures closest to the question, best first.
     Empty when the book has no indexed pictures (the model is then never loaded)."""
     pictures = _pictures()
     where = book_where(book_id, max_page)
@@ -188,8 +199,8 @@ def picture_pages(question: str, book_id: str | None, max_page: int | None, n: i
     # The model card's search instruction for questions, when the model ships one.
     prompt = {"prompt_name": "query"} if "query" in (getattr(qwen, "prompts", None) or {}) else {}
     query = qwen.encode(question, show_progress_bar=False, **prompt)
-    found = pictures.query(query_embeddings=[query], n_results=n, where=where, include=["metadatas"])
-    return [(m["page"], m["path"]) for m in found["metadatas"][0]]
+    found = pictures.query(query_embeddings=[query], n_results=n, where=where, include=["metadatas", "distances"])
+    return [(m["page"], m["path"], d) for m, d in zip(found["metadatas"][0], found["distances"][0])]
 
 
 def page_chunk(page: int, metas: list[dict], ranked: list[int]) -> int | None:

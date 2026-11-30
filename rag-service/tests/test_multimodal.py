@@ -32,7 +32,7 @@ def test_multimodal_without_pictures_equals_fusion(book, monkeypatch):
 
 
 def test_picture_page_chunk_joins_fusion(book, monkeypatch):
-    monkeypatch.setattr(ask, "picture_pages", lambda *a: [(9, "p9.png")])
+    monkeypatch.setattr(ask, "picture_pages", lambda *a: [(9, "p9.png", 0.3), (1, "p1.png", 0.6)])
     found = ask.retrieve("lora", mode="multimodal", k=5, book_id="b")
     picture = [f for f in found if f["metadata"]["page"] == 9]
     assert picture and picture[0]["metadata"]["image"] == "p9.png"
@@ -40,7 +40,7 @@ def test_picture_page_chunk_joins_fusion(book, monkeypatch):
 
 
 def test_picture_page_without_chunks_is_skipped(book, monkeypatch):
-    monkeypatch.setattr(ask, "picture_pages", lambda *a: [(77, "p77.png")])
+    monkeypatch.setattr(ask, "picture_pages", lambda *a: [(77, "p77.png", 0.3), (1, "p1.png", 0.6)])
     found = ask.retrieve("lora", mode="multimodal", k=5, book_id="b")
     assert all(f["metadata"]["page"] != 77 for f in found)
 
@@ -53,6 +53,19 @@ def test_picture_pages_respects_the_spoiler_shield(monkeypatch):
     monkeypatch.setattr(ask, "_pictures", lambda: pictures)
     monkeypatch.setattr(ask, "_picture_model", lambda: type("M", (), {"encode": lambda s, q, **kw: [1.0, 0.0]})())
 
-    assert ask.picture_pages("q", "b", 10, 5) == [(5, "p5.png")]
-    assert [p for p, _ in ask.picture_pages("q", "b", None, 5)] == [5, 50]
+    assert [(p, f) for p, f, _ in ask.picture_pages("q", "b", 10, 5)] == [(5, "p5.png")]
+    assert [p for p, _, _ in ask.picture_pages("q", "b", None, 5)] == [5, 50]
     assert ask.picture_pages("q", "other-book", None, 5) == []
+
+
+def test_pictures_that_do_not_stand_out_are_left_out(book, monkeypatch):
+    # The best picture is barely closer than the next one: a text question, so plain fusion.
+    monkeypatch.setattr(ask, "picture_pages", lambda *a: [(9, "p9.png", 0.50), (1, "p1.png", 0.52)])
+    assert ask.retrieve("lora", mode="multimodal", k=5, book_id="b") == ask.retrieve("lora", mode="fusion", k=5, book_id="b")
+
+
+def test_stands_out():
+    assert ask.stands_out([(1, "a", 0.30), (2, "b", 0.50)])
+    assert not ask.stands_out([(1, "a", 0.50), (2, "b", 0.52)])
+    assert not ask.stands_out([(1, "a", 0.30)])  # one picture: nothing to compare with
+    assert not ask.stands_out([])
