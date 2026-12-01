@@ -1,8 +1,16 @@
-# PageTurn
+# PageTurn — a multimodal RAG reader for your books
 
-**A Windows PDF reader that feels like a real book.** Open a PDF and you get only the book: a two-page spread on a calm background, a realistic WebGL page flip when you turn, and tools that stay hidden until you reach for them.
+**Ask your PDF questions and get cited answers drawn from its text *and* its pictures.** PageTurn is a Windows book reader with a built-in retrieval-augmented generation (RAG) pipeline: it searches every page with **hybrid search (BM25 + vectors, Reciprocal Rank Fusion)**, searches the book's **figures and diagrams with a vision-language embedding model (Qwen3-VL-Embedding-2B)**, checks passages and answers with **Self-RAG**, cites every page, and never uses pages you haven't read yet.
 
-**It is also a RAG application.** *Ask the book* answers questions from your PDF with **vector RAG plus Self-RAG checks**, all inside the app: it searches the book on your computer, keeps only passages that answer the question, checks the answer against them, cites every page, and won't spoil pages you haven't read yet. On a hand-checked golden set it finds the right page in the top 3 passages **84%** of the time (80% without the checks) and answers **96%** of questions instead of "I don't know" (88% without) ([numbers below](#ask-the-book-vector-rag--self-rag)).
+| Retrieval (hit@3, hand-checked golden set) | Text questions | Figure questions |
+| --- | --- | --- |
+| Vector search | 80% | — |
+| Hybrid (BM25 + vector, RRF) | **88%** | 67% |
+| **Multimodal** (hybrid + Qwen3-VL picture index) | **88%** | **100%** |
+
+Questions about a chart or diagram ("what does the figure comparing X and Y show?") jumped from 67% to **100%** once pictures were searched, with no loss on ordinary text questions. [How it works ↓](#ask-the-book-multimodal-rag)
+
+It is also a reader that feels like a real book: two-page spreads, a realistic WebGL page flip, highlights, notes, ink and bookmarks, with tools that stay hidden until you reach for them.
 
 ![A page flipping over mid-turn](tests/e2e/curl.spec.ts-snapshots-tauri/flip-mid-win32.png)
 
@@ -48,12 +56,14 @@ It hides again 800 ms after the pointer leaves. It stays pinned while a tool is 
 - Annotations are **baked into the page texture**, so they curl with the paper.
 - Everything is saved locally and survives restarts and moving the PDF: books are identified by a content hash, not a path.
 
-### Ask the book (RAG)
+### Ask the book (multimodal RAG)
 
-- **Ask the book:** ask a question and get an answer built only from passages found in your PDF, with clickable page citations.
+- **Ask the book:** ask a question and get an answer built only from passages and figures found in your PDF, with clickable page citations.
+- **Hybrid search:** keyword (BM25) and meaning (vector) search fused by rank, so exact names, numbers and jargon are found as well as paraphrases.
+- **Picture search:** figures, charts and diagrams are embedded with Qwen3-VL together with their captions, so questions about a diagram find its page.
 - **Who is this?:** select a name or term and get a summary of every mention so far.
 - **Spoiler Shield:** passages past the page you are on are never used.
-- Built into the app: every PDF you add is indexed in the background on your computer, with the two small models that ship in the installer's `models` folder. Answers are written by the AI you pick in Settings (your Claude or ChatGPT plan, or an API key).
+- Built into the app: every PDF you add is indexed in the background on your computer (hybrid search + Self-RAG), with the two small models that ship in the installer's `models` folder. Picture search runs in the Python RAG service (`rag-service/`), since the Qwen3-VL model needs about 4 GB and a graphics card. Answers are written by the AI you pick in Settings (your Claude or ChatGPT plan, or an API key).
 
 ### Help, notebook and your data
 
@@ -128,20 +138,39 @@ window shape (aspect lock)                 ├─ ReaderToolbar (hidden pill)
 - **Annotations:** coordinates are normalized 0..1 of the page, so they survive zoom and layout changes. Saves are optimistic, with 3 retries and a rollback plus toast on failure. Ink points are stored as packed `Float32Array` blobs.
 - **Data** lives in `%APPDATA%/PageTurn/` (`pageturn.db`, `thumbnails/`). Removing a book can keep its annotations, which come back if the same file is re-imported.
 
-### Ask the book: vector RAG + Self-RAG
+### Ask the book: multimodal RAG
 
 ```
-PDF ─▶ text per page ─▶ chunks (500 chars, 100 overlap, page kept) ─▶ all-MiniLM-L6-v2 ─▶ SQLite   (on your computer)
-question ─▶ vector search (none past your page) ─▶ grade: cross-encoder keeps passages that answer it
-         ─▶ none kept? rewrite the question once and search again, else "I don't know"
-         ─▶ answer from the kept passages with page citations ─▶ ground: claims no passage backs? rewrite once
+INDEX (once per book)
+PDF ─┬─▶ text per page ─▶ chunks (500 chars, 100 overlap, page kept) ─┬─▶ all-MiniLM-L6-v2 ─▶ vector index
+     │                                                                └─▶ BM25 keyword index
+     └─▶ pictures + "Figure X-Y" captions ─▶ Qwen3-VL-Embedding-2B ─▶ picture index
+
+ASK (nothing past your page)
+question ─┬─▶ vector search ──┐
+          ├─▶ BM25 search ────┼─▶ weighted Reciprocal Rank Fusion ─▶ grade (cross-encoder) ─▶ answer + page citations
+          └─▶ picture search ─┘     (pictures join only when one clearly stands out)          ─▶ ground check
 ```
 
-1. **Vector search** finds the passages whose meaning is closest to the question, in milliseconds, on your computer.
-2. **Self-RAG checks** ([paper](https://arxiv.org/abs/2310.11511)), done the practical way with small judges instead of a trained model: a cross-encoder (ms-marco-MiniLM-L6-v2) **grades** each passage against the question; if none pass, the question is **rewritten** and searched once more; after answering, a **ground** check looks for claims no passage backs and has the answer rewritten without them. Every loop runs at most once, and every search keeps the Spoiler Shield page limit.
-3. Only the kept passages go to the model, which answers from them and cites pages.
+1. **Hybrid search.** Vector search finds passages whose *meaning* is close to the question; BM25 finds the *exact words* (names, numbers, jargon) that vectors miss. The two ranked lists are merged with Reciprocal Rank Fusion. BM25 and RRF are hand-written, in Python and again in Rust with identical tokens and tie order.
+2. **Multimodal picture search.** Every picture in the PDF (161 in the test book) is extracted and embedded with **Qwen3-VL-Embedding-2B**, which puts images and text in the same vector space, so a typed question is compared directly with a diagram. Each picture is embedded *together with its figure caption*: with captions the right figure ranks first on 12 of 12 figure questions, against 7 of 12 for the picture alone. A picture hit stands for the text on its page and joins the fusion.
+3. **Knowing when to look at pictures.** Giving the picture list a fixed weight could not help figure questions without hurting text ones (weights 1 / 1.5 / 2 / 3 gave text 84 / 80 / 60 / 12%). So the picture list joins only when the closest picture is clearly closer than the next one (a distance gap ≥ 0.1), and then counts double. Result: figure questions 100%, text questions unchanged at 88%.
+4. **Self-RAG checks** ([paper](https://arxiv.org/abs/2310.11511)), done the practical way with small judges instead of a trained model: a cross-encoder (ms-marco-MiniLM-L6-v2) **grades** each passage against the question; if none pass, the question is **rewritten** and searched once more; after answering, a **ground** check looks for claims no passage backs and has the answer rewritten without them. Every loop runs at most once, and every search keeps the Spoiler Shield page limit.
+5. Only the kept passages go to the model, which answers from them and cites pages.
 
-**Results on the golden set** (25 questions whose page numbers were checked against the PDF, 8 off-topic questions, 5 chat messages):
+**Retrieval results** (hit@3: the right page is in the top 3 passages; 25 text questions and 12 figure questions, page numbers checked against the PDF):
+
+| Retriever | Text questions | Figure questions | Off-topic refused |
+| --- | --- | --- | --- |
+| Vector | 80% | — | 4 of 4 |
+| BM25 | 72% | — | — |
+| Hybrid (BM25 + vector, RRF) | 88% | 67% | 4 of 4 |
+| Multimodal, picture list at equal weight | 84% | 83% | 4 of 4 |
+| **Multimodal, picture list gated by distance gap** | **88%** | **100%** | 4 of 4 |
+
+The gap threshold was tuned on these same questions, so treat the 100% as optimistic until it is checked on a new book. Picture search adds about 0.2 s per question on an RTX 4060.
+
+**Self-RAG results** (25 questions, 8 off-topic questions, 5 chat messages):
 
 | Measure | Plain RAG | Self-RAG |
 | --- | --- | --- |
@@ -155,18 +184,18 @@ question ─▶ vector search (none past your page) ─▶ grade: cross-encoder 
 
 - Backed claims are judged by a different model (Qwen) from the one that answers, so no model grades its own work. No clear gain there yet.
 - The question rewrite fired once in 25 questions and didn't find the page that time; Ask said "I don't know" instead of guessing.
-- Scored with the Python version (`rag-service/`: FastAPI, LangGraph, Chroma, gpt-oss on Groq). The app runs the same pipeline in Rust and finds the same pages: 21 of 25 with grading in both ([parity test](src-tauri/src/rag/parity.rs)).
+- Scored with the Python version (`rag-service/`: FastAPI, LangGraph, Chroma, gpt-oss on Groq). The app runs the same text pipeline in Rust (hybrid search + grading: 22 of 25, enforced by the [parity test](src-tauri/src/rag/parity.rs)); multimodal picture search is in the Python service only, for now.
 - Test book: a 991-page technical book (2,990 chunks). The sets are small, so one question moves a score by 4 points.
 
-Details: [rag-service/SELF_RAG.md](rag-service/SELF_RAG.md) · raw results in `rag-service/evals/selfrag_results.csv`. Earlier retrieval experiments (a table-of-contents tree retriever and a Neo4j graph) are in `rag-service/` too; plain vectors beat them on cost.
+Details: [multimodal design](docs/superpowers/specs/2026-11-30-multimodal-images-design.md) · [rag-service/SELF_RAG.md](rag-service/SELF_RAG.md) · raw results in `rag-service/evals/results.csv` and `rag-service/evals/selfrag_results.csv`. Earlier retrieval experiments (a table-of-contents tree retriever and a Neo4j graph) are in `rag-service/` too; plain vectors beat them on cost.
 
 ### Tech stack
 
 Tauri 2 (Rust, WebView2) · rusqlite · reqwest · TypeScript (strict) · React 18 · Vite · Zustand · CSS Modules · pdfjs-dist · WebGL2 · zod · perfect-freehand · Vitest · Testing Library · Playwright · ESLint · Prettier
 
-Ask in the app: candle (all-MiniLM-L6-v2 and ms-marco-MiniLM-L6-v2 on the CPU) · pdf-extract (patched, `src-tauri/vendor/`)
+Ask in the app: candle (all-MiniLM-L6-v2 and ms-marco-MiniLM-L6-v2 on the CPU) · hand-written BM25 + Reciprocal Rank Fusion · pdf-extract (patched, `src-tauri/vendor/`)
 
-RAG service (where the pipeline is designed and measured): Python · FastAPI · LangChain · LangGraph · Chroma · sentence-transformers · Groq (gpt-oss-120b / gpt-oss-20b) · pytest
+RAG service (where the pipeline is designed and measured): Python · FastAPI · LangChain · LangGraph · Chroma · sentence-transformers · Qwen3-VL-Embedding-2B (PyTorch, CUDA) · PyMuPDF · Groq (gpt-oss-120b / gpt-oss-20b) · pytest
 
 ### Project layout
 
@@ -191,7 +220,8 @@ src/renderer/
 tests/unit/      Vitest (shared, renderer)
 tests/e2e/       Playwright attached to the Tauri app, incl. screenshot and frame-time tests
 tests/tauri/     the Rust commands through the real app; installer/ and measure/ next to it
-rag-service/     Python RAG service (FastAPI): Self-RAG, vector RAG (Chroma), evals, earlier experiments
+rag-service/     Python RAG service (FastAPI): multimodal picture index (Qwen3-VL), hybrid search,
+                 Self-RAG, evals, earlier experiments (tree, Neo4j graph)
 site/            the website (Next.js), deployed to pageturn-wheat.vercel.app
 scripts/         release tools; demo-video/ films the app and edits the site's video
 docs/superpowers/ design specs
@@ -201,8 +231,20 @@ docs/superpowers/ design specs
 
 ## Testing
 
-- **205 unit and component tests** (Vitest): page-flip geometry, zoom/pan maths, layout, turn controller, stores, drawing, ink history, toolbar reveal logic.
-- **97 Rust unit tests**: repositories against in-memory SQLite, import and hashing, backup, prompts, AI error mapping, argument validation.
+**450 automated tests pass** (unit, Rust and Python suites, last run 2 Dec 2026), plus end-to-end and Tauri tests against the real app:
+
+| Suite | Tests | Result |
+| --- | --- | --- |
+| Vitest (unit + component) | 223 in 39 files | all pass |
+| Rust (`cargo test`) | 148 (+4 ignored, need model files) | all pass |
+| Python RAG service (`pytest`) | 79 | all pass |
+| Tauri commands through the real app | 30 | — |
+| Playwright end-to-end | 42 | — |
+
+- **Vitest**: page-flip geometry, zoom/pan maths, layout, turn controller, stores, drawing, ink history, toolbar reveal logic.
+- **Rust**: repositories against in-memory SQLite, import and hashing, backup, prompts, AI error mapping, argument validation, BM25 and fusion, and the RAG parity test that fails if the app's hybrid search + grading drops below 22 of 25.
+- **Python**: picture extraction and caption matching, the picture index, multimodal fusion and the distance-gap rule, BM25 and weighted RRF, Self-RAG nodes.
+- **RAG evals** (not unit tests, scored separately): 25 text questions, 12 figure questions and 8 off-topic questions with hand-checked pages; see the [retrieval results](#ask-the-book-multimodal-rag).
 - **30 Tauri tests** call every Rust command through the real app, including "Open with", restarts and file drops.
 - **42 end-to-end tests** drive the real app: import, reading, curl gestures, highlights across pages, notes, bookmarks, ink, restarts, password PDFs, the WebGL fallback, plus a screenshot test of the page flip and a frame-time test on a 1000-page PDF.
 

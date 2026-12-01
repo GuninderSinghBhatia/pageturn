@@ -1,6 +1,7 @@
 # rag-service
 
-The Python service that adds RAG features to Page Turn. The app calls it over HTTP on
+The Python service where PageTurn's multimodal RAG pipeline is built and measured: hybrid text
+search (BM25 + vector, Reciprocal Rank Fusion), a Qwen3-VL picture index, and Self-RAG checks. The app calls it over HTTP on
 `localhost:8000`. Milestones and learning plan: see MENTOR.md. Graph RAG plan: GRAPH_RAG.md.
 
 ## Setup (once)
@@ -26,8 +27,12 @@ your FastAPI app object, with auto-reload while you develop. Tests: `pytest`.
 
 ```
 python index_book.py     # chunks -> embeddings -> data/chroma (vector search)
+python index_images.py   # pictures + captions -> Qwen3-VL-Embedding-2B -> data/chroma book_images
 python tree.py           # table-of-contents tree + LLM summaries -> data/tree.json (~25 min)
 ```
+
+`index_images.py` needs PyTorch and ideally a CUDA graphics card (161 pictures: about 2 minutes
+on an RTX 4060, model load included).
 
 `tree.py` is resumable: if it stops, run it again and it skips finished nodes. Groq's free tier
 allows 8,000 tokens a minute, so every LLM call goes through `tree.invoke_paced`.
@@ -37,6 +42,11 @@ allows 8,000 tokens a minute, so every LLM call goes through `tree.invoke_paced`
 `RAG_RETRIEVER` (environment variable or `.env`) picks how passages are found; default `vector`.
 
 - `vector`: similarity search over the chunks.
+- `bm25`: keyword search (hand-written BM25, `keyword_search.py`).
+- `fusion`: vector + BM25 merged with Reciprocal Rank Fusion (hybrid search).
+- `multimodal`: `fusion` plus the Qwen3-VL picture list. Pictures join only when the closest one is
+  at least `RAG_PICTURE_GAP` (0.1) closer than the next, and then count `RAG_PICTURE_WEIGHT` (2) times.
+  Text questions 88%, figure questions 100% hit@3 (fusion: 88% / 67%).
 - `tree`: an LLM picks chapters, then sections, from the summaries; returns the start of each section.
 - `hybrid`: the tree narrows the pages, then vector search runs inside them.
 - `graph`: walks the Neo4j knowledge graph from the terms in the question (see `graph/README.md`);
@@ -46,7 +56,7 @@ allows 8,000 tokens a minute, so every LLM call goes through `tree.invoke_paced`
 ## Evals
 
 ```
-python -m evals.run_evals <vector|tree|hybrid|graph|vector+graph> [label]
+python -m evals.run_evals <vector|bm25|fusion|multimodal|tree|hybrid|graph|vector+graph> [label]
 python -m graph.evals.run_graph_evals [label]     # relation questions, see graph/README.md
 pytest
 ```
