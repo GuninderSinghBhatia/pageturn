@@ -11,6 +11,7 @@ const MIGRATIONS: &[(i64, &str)] = &[
     (4, include_str!("../migrations/004_book_likes.sql")),
     (5, include_str!("../migrations/005_note_tags.sql")),
     (6, include_str!("../migrations/006_ask_index.sql")),
+    (7, include_str!("../migrations/007_ask_pictures.sql")),
 ];
 
 /// Opens (creating if needed) the database and brings it up to the latest migration.
@@ -53,7 +54,7 @@ mod tests {
         let v: i64 = conn
             .pragma_query_value(None, "user_version", |r| r.get(0))
             .unwrap();
-        assert_eq!(v, 6);
+        assert_eq!(v, 7);
         conn.execute(
             "INSERT INTO books (id, path, added_at) VALUES ('b', 'x.pdf', 1)",
             [],

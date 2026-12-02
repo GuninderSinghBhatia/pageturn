@@ -28,6 +28,7 @@ your FastAPI app object, with auto-reload while you develop. Tests: `pytest`.
 ```
 python index_book.py     # chunks -> embeddings -> data/chroma (vector search)
 python index_images.py   # pictures + captions -> Qwen3-VL-Embedding-2B -> data/chroma book_images
+python index_images.py --model siglip   # pictures -> SigLIP (the app's picture model), ~40 s
 python tree.py           # table-of-contents tree + LLM summaries -> data/tree.json (~25 min)
 ```
 
@@ -47,6 +48,9 @@ allows 8,000 tokens a minute, so every LLM call goes through `tree.invoke_paced`
 - `multimodal`: `fusion` plus the Qwen3-VL picture list. Pictures join only when the closest one is
   at least `RAG_PICTURE_GAP` (0.1) closer than the next, and then count `RAG_PICTURE_WEIGHT` (2) times.
   Text questions 88%, figure questions 100% hit@3 (fusion: 88% / 67%).
+  `RAG_PICTURE_MODEL=siglip` uses SigLIP instead (what the app ships; `RAG_PICTURE_SCORE` picks
+  image / caption / max / mean, default image; gap 0.02): also 88% / 100%.
+  `python siglip_reference.py` rewrites the vectors the app's Rust parity test checks against.
 - `tree`: an LLM picks chapters, then sections, from the summaries; returns the start of each section.
 - `hybrid`: the tree narrows the pages, then vector search runs inside them.
 - `graph`: walks the Neo4j knowledge graph from the terms in the question (see `graph/README.md`);

@@ -18,6 +18,13 @@ pub fn run_pdf_helper(path: &str) -> i32 {
     rag::pdf::run_helper(path)
 }
 
+/// `pageturn --pageturn-extract-pictures <pdf> <folder>`: the picture helper (rag/pictures.rs).
+pub const PICTURES_HELPER_FLAG: &str = rag::pictures::EXTRACT_FLAG;
+
+pub fn run_pictures_helper(pdf: &str, out: &str) -> i32 {
+    rag::pictures::run_helper(pdf, out)
+}
+
 use state::AppState;
 use std::sync::Mutex;
 use tauri::{Emitter, Manager};

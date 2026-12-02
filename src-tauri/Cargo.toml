@@ -40,6 +40,7 @@ candle-core = "0.9"
 candle-nn = "0.9"
 candle-transformers = "0.9"
 rayon = "1" # indexing's own low-priority thread pool (rag/models.rs)
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 tokenizers = { version = "0.21", default-features = false, features = ["onig"] }
 
 [target.'cfg(windows)'.dependencies]
@@ -90,6 +91,13 @@ opt-level = 3
 opt-level = 3
 [profile.dev.package.type1-encoding-parser]
 opt-level = 3
+# Picture search: JPEG decoding and resizing every picture in a book.
+[profile.dev.package.image]
+opt-level = 3
+[profile.dev.package.zune-jpeg]
+opt-level = 3
+[profile.dev.package.fdeflate]
+opt-level = 3
 
 # Keep the app crate's dev artifacts small: full debug info pushed target/ past
 # 30 GB (1 GB .lib files + hundreds of MB of .pdb per build). Line tables keep
@@ -110,6 +118,10 @@ opt-level = 3
 [profile.release.package.candle-nn]
 opt-level = 3
 [profile.release.package.candle-transformers]
+opt-level = 3
+[profile.release.package.image]
+opt-level = 3
+[profile.release.package.zune-jpeg]
 opt-level = 3
 
 [profile.release]

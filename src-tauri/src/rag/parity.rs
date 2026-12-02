@@ -57,16 +57,86 @@ fn minilm_vectors_match_python() {
 #[test]
 #[ignore = "downloads the Ask models and reads the 991-page eval book"]
 fn hit_at_3_matches_python() {
-    let rag_service = manifest().join("..").join("rag-service");
-    let evals: Value = serde_json::from_str(
-        &std::fs::read_to_string(rag_service.join("evals/questions.json")).unwrap(),
-    )
-    .unwrap();
-    let pdf = std::env::var("PAGETURN_EVAL_PDF").map(PathBuf::from).unwrap_or_else(|_| {
-        rag_service.join("docs/_OceanofPDF.com_AI_Engineering_Building_Applications_-_Chip_Huyen.pdf")
-    });
-
+    let evals = eval_questions("questions.json");
     let (embedder, reranker) = load_models();
+    let book = eval_book(&embedder);
+
+    let (mut plain, mut graded, mut total) = (0, 0, 0);
+    let (mut fused, mut fused_graded) = (0, 0);
+    for q in evals["questions"].as_array().unwrap() {
+        if q["answerable"] != true {
+            continue;
+        }
+        total += 1;
+        let question = q["question"].as_str().unwrap();
+        let want = q["page"].as_i64().unwrap();
+        let qv = embedder.embed(&[question.to_string()]).unwrap().remove(0);
+
+        let top3: Vec<i64> = store::search(&book, &qv, 3, None)
+            .iter()
+            .map(|&(i, _)| book.chunks[i].page)
+            .collect();
+        let hit = top3.contains(&want);
+        plain += hit as usize;
+
+        let found: Vec<usize> = store::search(&book, &qv, 8, None).iter().map(|h| h.0).collect();
+        let kept = graded_pages(&reranker, &book, question, &found);
+        graded += kept.contains(&want) as usize;
+
+        // Hybrid: vector + BM25 fused, alone (3) and as the grader's 8 candidates (what Ask uses).
+        let fused3: Vec<i64> =
+            store::hybrid_search(&book, &qv, question, 3, None, None).iter().map(|&i| book.chunks[i].page).collect();
+        fused += fused3.contains(&want) as usize;
+        let cand = store::hybrid_search(&book, &qv, question, 8, None, None);
+        fused_graded += graded_pages(&reranker, &book, question, &cand).contains(&want) as usize;
+
+        println!(
+            "q{:>2} want p.{want:<4} vector {:?} {} | graded {:?}",
+            q["id"],
+            top3,
+            if hit { "hit " } else { "MISS" },
+            kept
+        );
+    }
+    println!("hit@3 vector {plain}/{total}, graded {graded}/{total} (Python: vector 20/25, rerank 21/25)");
+    println!("hit@3 hybrid {fused}/{total}, hybrid graded {fused_graded}/{total} (Python fusion: 22/25)");
+    // Ask uses the graded search, so it must do at least as well as Python's. Plain search
+    // (only used before the grader model is downloaded) may lose one near-tie: the two PDF
+    // readers break a few lines differently, which can swap the 3rd result (2026-11-27: q4
+    // gets p.192 where Python gets p.191).
+    assert!(graded >= 21, "graded search finds fewer pages than Python's 21/25: {graded}/{total}");
+    assert!(plain >= 19, "plain search is more than one below Python's 20/25: {plain}/{total}");
+    // Ask's candidates now come from hybrid search (2026-11-30: hybrid graded 22/25).
+    assert!(fused_graded >= 22, "hybrid + grader found fewer pages than 22/25: {fused_graded}/{total}");
+}
+
+fn eval_questions(file: &str) -> Value {
+    let path = manifest().join("../rag-service/evals").join(file);
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+
+fn eval_pdf() -> PathBuf {
+    std::env::var("PAGETURN_EVAL_PDF").map(PathBuf::from).unwrap_or_else(|_| {
+        manifest()
+            .join("../rag-service/docs/_OceanofPDF.com_AI_Engineering_Building_Applications_-_Chip_Huyen.pdf")
+    })
+}
+
+/// The grader's pick among `cand` (score above 0, best 3), as pages: what Ask answers from.
+fn graded_pages(reranker: &models::Reranker, book: &store::BookIndex, question: &str, cand: &[usize]) -> Vec<i64> {
+    graded_chunks(reranker, book, question, cand).iter().map(|&i| book.chunks[i].page).collect()
+}
+
+fn graded_chunks(reranker: &models::Reranker, book: &store::BookIndex, question: &str, cand: &[usize]) -> Vec<usize> {
+    let texts: Vec<String> = cand.iter().map(|&i| book.chunks[i].text.clone()).collect();
+    let mut scored: Vec<(f32, usize)> = reranker.score(question, &texts).unwrap().into_iter().zip(cand.iter().copied()).collect();
+    scored.sort_by(|a, b| b.0.total_cmp(&a.0));
+    scored.iter().filter(|s| s.0 > 0.0).take(3).map(|s| s.1).collect()
+}
+
+/// The eval book's text index, built as the app builds it.
+fn eval_book(embedder: &models::Embedder) -> store::BookIndex {
+    let pdf = eval_pdf();
     let started = std::time::Instant::now();
     // Same as the app's PDF helper (pdf.rs).
     let pages: Vec<String> = pdf_extract::extract_text_by_pages(&pdf)
@@ -95,72 +165,74 @@ fn hit_at_3_matches_python() {
         chunks.len(),
         started.elapsed().as_secs_f32() - read_s
     );
-    let book = store::BookIndex::new(chunks, vecs);
+    store::BookIndex::new(chunks, vecs)
+}
 
-    let (mut plain, mut graded, mut total) = (0, 0, 0);
-    let (mut fused, mut fused_graded) = (0, 0);
-    for q in evals["questions"].as_array().unwrap() {
-        if q["answerable"] != true {
-            continue;
+/// Picture search end to end in Rust (extraction, SigLIP, the picture list in hybrid search) on
+/// the eval book, scored like `RAG_PICTURE_MODEL=siglip python -m evals.run_evals multimodal`:
+/// Python got text 22/25 and figures 12/12 (2026-12-02).
+#[test]
+#[ignore = "needs the Ask and SigLIP models and the 991-page eval book"]
+fn picture_search_matches_python() {
+    let (embedder, reranker) = load_models();
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let dir = rt.block_on(models::ensure(&test_data(), &models::PICTURES, &|_, _| {})).unwrap();
+    let siglip = models::PictureModel::load(&dir).unwrap();
+    let text_book = eval_book(&embedder);
+
+    let started = std::time::Instant::now();
+    let out = test_data().join("eval_pictures");
+    let _ = std::fs::remove_dir_all(&out);
+    std::fs::create_dir_all(&out).unwrap();
+    let doc = pdf_extract::Document::load(eval_pdf()).unwrap();
+    let (found, skipped) = super::pictures::save_all(&doc, &out);
+    let read_s = started.elapsed().as_secs_f32();
+    let images: Vec<image::RgbImage> = found.iter().map(|(_, f)| image::open(f).unwrap().to_rgb8()).collect();
+    let vecs = siglip.embed_images(&images, &|_| {}).unwrap();
+    println!(
+        "{} pictures ({skipped} skipped; Python: 161), read {read_s:.1} s, embedded in {:.1} s",
+        found.len(),
+        started.elapsed().as_secs_f32() - read_s
+    );
+    let book = text_book.with_pictures(found.iter().map(|p| p.0).collect(), vecs.into_iter().flatten().collect());
+
+    let mut query_ms = Vec::new();
+    for (file, python) in [("questions.json", 22), ("image_questions.json", 12)] {
+        let (mut hits, mut graded, mut total) = (0, 0, 0);
+        for q in eval_questions(file)["questions"].as_array().unwrap() {
+            if q["answerable"] != true {
+                continue;
+            }
+            total += 1;
+            let question = q["question"].as_str().unwrap();
+            let want = q["page"].as_i64().unwrap();
+            let qv = embedder.embed(&[question.to_string()]).unwrap().remove(0);
+            let t = std::time::Instant::now();
+            let pq = siglip.embed_texts(&[question.to_string()]).unwrap().remove(0);
+            query_ms.push(t.elapsed().as_secs_f64() * 1000.0);
+            let top3: Vec<i64> = store::hybrid_search(&book, &qv, question, 3, None, Some(&pq))
+                .iter()
+                .map(|&i| book.chunks[i].page)
+                .collect();
+            hits += top3.contains(&want) as usize;
+            // What Ask answers from: the grader's pick, plus the standing-out picture's chunk.
+            let found = store::search_all(&book, &qv, question, 8, None, Some(&pq));
+            let kept: Vec<usize> = graded_chunks(&reranker, &book, question, &found.chunks);
+            let kept = super::answer::with_picture(kept, found.picture);
+            graded += kept.iter().any(|&i| book.chunks[i].page == want) as usize;
+            println!("q{:>3} want p.{want:<4} {:?} {}", q["id"], top3, if top3.contains(&want) { "hit" } else { "MISS" });
         }
-        total += 1;
-        let question = q["question"].as_str().unwrap();
-        let want = q["page"].as_i64().unwrap();
-        let qv = embedder.embed(&[question.to_string()]).unwrap().remove(0);
-
-        let top3: Vec<i64> = store::search(&book, &qv, 3, None)
-            .iter()
-            .map(|&(i, _)| book.chunks[i].page)
-            .collect();
-        let hit = top3.contains(&want);
-        plain += hit as usize;
-
-        let found = store::search(&book, &qv, 8, None);
-        let texts: Vec<String> = found.iter().map(|&(i, _)| book.chunks[i].text.clone()).collect();
-        let mut scored: Vec<(f32, i64)> = reranker
-            .score(question, &texts)
-            .unwrap()
-            .into_iter()
-            .zip(found.iter().map(|&(i, _)| book.chunks[i].page))
-            .collect();
-        scored.sort_by(|a, b| b.0.total_cmp(&a.0));
-        let kept: Vec<i64> = scored.iter().filter(|s| s.0 > 0.0).take(3).map(|s| s.1).collect();
-        graded += kept.contains(&want) as usize;
-
-        // Hybrid: vector + BM25 fused, alone (3) and as the grader's 8 candidates (what Ask uses).
-        let fused3: Vec<i64> =
-            store::hybrid_search(&book, &qv, question, 3, None).iter().map(|&i| book.chunks[i].page).collect();
-        fused += fused3.contains(&want) as usize;
-        let cand = store::hybrid_search(&book, &qv, question, 8, None);
-        let ctexts: Vec<String> = cand.iter().map(|&i| book.chunks[i].text.clone()).collect();
-        let mut cscored: Vec<(f32, i64)> = reranker
-            .score(question, &ctexts)
-            .unwrap()
-            .into_iter()
-            .zip(cand.iter().map(|&i| book.chunks[i].page))
-            .collect();
-        cscored.sort_by(|a, b| b.0.total_cmp(&a.0));
-        let fkept: Vec<i64> = cscored.iter().filter(|s| s.0 > 0.0).take(3).map(|s| s.1).collect();
-        fused_graded += fkept.contains(&want) as usize;
-
-        println!(
-            "q{:>2} want p.{want:<4} vector {:?} {} | graded {:?}",
-            q["id"],
-            top3,
-            if hit { "hit " } else { "MISS" },
-            kept
-        );
+        println!("{file}: hit@3 {hits}/{total} (Python: {python}/{total}), through Ask's grader {graded}/{total}");
+        assert!(hits + 1 >= python, "{file}: {hits}/{total} is more than one below Python's {python}");
+        if file == "questions.json" {
+            assert!(graded >= 22, "Ask's text search got worse with pictures: {graded}/25");
+        } else {
+            assert!(graded + 1 >= python, "figure questions through Ask's grader: {graded}/{total}");
+        }
     }
-    println!("hit@3 vector {plain}/{total}, graded {graded}/{total} (Python: vector 20/25, rerank 21/25)");
-    println!("hit@3 hybrid {fused}/{total}, hybrid graded {fused_graded}/{total} (Python fusion: 22/25)");
-    // Ask uses the graded search, so it must do at least as well as Python's. Plain search
-    // (only used before the grader model is downloaded) may lose one near-tie: the two PDF
-    // readers break a few lines differently, which can swap the 3rd result (2026-11-27: q4
-    // gets p.192 where Python gets p.191).
-    assert!(graded >= 21, "graded search finds fewer pages than Python's 21/25: {graded}/{total}");
-    assert!(plain >= 19, "plain search is more than one below Python's 20/25: {plain}/{total}");
-    // Ask's candidates now come from hybrid search (2026-11-30: hybrid graded 22/25).
-    assert!(fused_graded >= 22, "hybrid + grader found fewer pages than 22/25: {fused_graded}/{total}");
+    query_ms.sort_by(f64::total_cmp);
+    println!("SigLIP question vector: median {:.0} ms", query_ms[query_ms.len() / 2]);
+    assert!(found.len() >= 150, "found {} pictures, Python finds 161", found.len());
 }
 
 /// Embedding speed: batch by batch in book order (the old way) vs `embed_all` with several
@@ -254,5 +326,47 @@ fn a5_with_claude_plan() {
         assert_eq!(reply["ok"], true, "error: {reply}");
         let leaked = reply["pages"].as_array().unwrap().iter().any(|p| p.as_i64().unwrap() > page);
         assert!(!leaked, "cited a page past the reader: {reply}");
+    }
+}
+
+/// SigLIP in Rust must give Python's vectors (testdata/siglip/reference.json, written by
+/// rag-service/siglip_reference.py) for the same pictures and texts.
+#[test]
+#[ignore = "downloads the SigLIP picture model (about 800 MB)"]
+fn siglip_vectors_match_python() {
+    let data_dir = test_data();
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let downloaded = rt.block_on(models::ensure(&data_dir, &models::PICTURES, &|_, _| {})).unwrap();
+    // The installer's f16 copy too, when scripts/fetch-models.mjs has made it.
+    let shipped = manifest().join("../resources/models").join(models::PICTURES.name);
+    for dir in [downloaded, shipped].into_iter().filter(|d| d.join("model.safetensors").exists()) {
+        println!("{}", dir.display());
+        check_siglip(&models::PictureModel::load(&dir).unwrap());
+    }
+}
+
+fn check_siglip(model: &models::PictureModel) {
+    let folder = manifest().join("src/rag/testdata/siglip");
+    let reference: Value =
+        serde_json::from_str(&std::fs::read_to_string(folder.join("reference.json")).unwrap()).unwrap();
+
+    let names: Vec<String> = serde_json::from_value(reference["images"].clone()).unwrap();
+    let images: Vec<image::RgbImage> =
+        names.iter().map(|n| image::open(folder.join(n)).unwrap().to_rgb8()).collect();
+    let want: Vec<Vec<f32>> = serde_json::from_value(reference["image_vectors"].clone()).unwrap();
+    let got = model.embed_images(&images, &|_| {}).unwrap();
+    for (n, (g, w)) in names.iter().zip(got.iter().zip(&want)) {
+        let cos = dot(g, w);
+        println!("picture {n}: cosine with Python = {cos:.6}");
+        assert!(cos > 0.995, "picture {n} differs from Python (cosine {cos})");
+    }
+
+    let texts: Vec<String> = serde_json::from_value(reference["texts"].clone()).unwrap();
+    let want: Vec<Vec<f32>> = serde_json::from_value(reference["text_vectors"].clone()).unwrap();
+    let got = model.embed_texts(&texts).unwrap();
+    for (i, (g, w)) in got.iter().zip(&want).enumerate() {
+        let cos = dot(g, w);
+        println!("text {i}: cosine with Python = {cos:.6}");
+        assert!(cos > 0.999, "text {i} differs from Python (cosine {cos})");
     }
 }

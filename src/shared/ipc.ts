@@ -70,6 +70,15 @@ export type RagIndexStatus =
       /** While indexing in the app: downloading the Ask model (first time only), reading the
        *  PDF, or embedding its chunks. */
       step?: 'download' | 'read' | 'embed'
+      /** While the book's pictures are indexed (picture search), after its text: Ask already
+       *  works, so `state` is 'done'. */
+      pictures?: {
+        step: 'pictures-download' | 'pictures-read' | 'pictures'
+        done: number
+        total: number
+      }
+      /** Once done: how many pictures picture search has for the book (null: not indexed yet). */
+      picturesIndexed?: number | null
       error?: string
     }
   | { ok: false; error: string }

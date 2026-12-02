@@ -1,10 +1,12 @@
 //! Indexing books for Ask, one at a time in the background: read the PDF's text page by page,
-//! split it into chunks, turn each chunk into a vector, store them (store.rs).
+//! split it into chunks, turn each chunk into a vector, store them (store.rs). Then the book's
+//! pictures (pictures.rs): Ask already works on the text while they are indexed, so the drawer
+//! sees `done` with a `pictures` progress field during that step.
 //!
 //! Status per book, as the Ask drawer polls it: `missing` (never indexed), `queued`,
 //! `indexing` (with `done`/`total` chunks, or `step: "download"` while the model downloads the
 //! first time), `done`, `failed` (with `error`).
-use super::{chunk, models, store};
+use super::{chunk, models, pictures, store};
 use crate::state::AppState;
 use serde_json::{json, Value};
 use std::collections::{HashMap, VecDeque};
@@ -43,12 +45,21 @@ fn set_live(book_id: &str, live: Option<Live>) {
     };
 }
 
-/// Is the stored index current for this file and model?
-fn up_to_date(state: &AppState, book_id: &str, path: &str) -> bool {
+/// Is the stored text index current for this file and model?
+fn text_up_to_date(state: &AppState, book_id: &str, path: &str) -> bool {
     matches!(
         state.with_db(|c| Ok(store::indexed(c, book_id)?)),
         Ok(Some(i)) if i.state == "done" && i.path == path && i.model == models::EMBEDDER.name
     )
+}
+
+/// Text and pictures both current? Books indexed before picture search get their pictures now.
+fn up_to_date(state: &AppState, book_id: &str, path: &str) -> bool {
+    text_up_to_date(state, book_id, path)
+        && matches!(
+            state.with_db(|c| Ok(store::indexed(c, book_id)?)),
+            Ok(Some(i)) if i.picture_model.as_deref() == Some(models::PICTURES.name)
+        )
 }
 
 /// What the Ask drawer shows for this book.
@@ -56,6 +67,11 @@ pub fn status(state: &AppState, book_id: &str) -> Value {
     if let Some(live) = lock().live.get(book_id).cloned() {
         return match live {
             Live::Queued => json!({"ok": true, "state": "queued", "done": 0, "total": 0}),
+            Live::Indexing { step, done, total } if step.starts_with("pictures") => {
+                let chunks = state.with_db(|c| Ok(store::indexed(c, book_id)?)).ok().flatten().map_or(0, |i| i.chunks);
+                json!({"ok": true, "state": "done", "done": chunks, "total": chunks,
+                       "pictures": {"step": step, "done": done, "total": total}})
+            }
             Live::Indexing { step, done, total } => {
                 json!({"ok": true, "state": "indexing", "step": step, "done": done, "total": total})
             }
@@ -63,7 +79,7 @@ pub fn status(state: &AppState, book_id: &str) -> Value {
     }
     match state.with_db(|c| Ok(store::indexed(c, book_id)?)) {
         Ok(Some(i)) if i.state == "done" => {
-            json!({"ok": true, "state": "done", "done": i.chunks, "total": i.chunks})
+            json!({"ok": true, "state": "done", "done": i.chunks, "total": i.chunks, "picturesIndexed": i.pictures})
         }
         Ok(Some(i)) if i.state == "failed" => json!({
             "ok": true, "state": "failed", "done": 0, "total": 0,
@@ -136,6 +152,82 @@ pub fn enqueue(app: &AppHandle, books: Vec<(String, String)>, retry: bool) {
 }
 
 async fn index_one(state: &AppState, book_id: &str, path: &str) -> Result<usize, String> {
+    let n = if text_up_to_date(state, book_id, path) {
+        state.with_db(|c| Ok(store::indexed(c, book_id)?)).ok().flatten().map_or(0, |i| i.chunks as usize)
+    } else {
+        index_text(state, book_id, path).await?
+    };
+    if let Err(e) = index_pictures(state, book_id, path).await {
+        log::warn!("Ask: pictures of book {id} not indexed: {e}", id = book_id);
+    }
+    Ok(n)
+}
+
+/// Pulls the book's pictures out (helper process), embeds them with SigLIP and stores them. A
+/// PDF whose pictures can't be read is stored with none, so it isn't read again at every start;
+/// a missing model (download failed) is retried at the next start.
+async fn index_pictures(state: &AppState, book_id: &str, path: &str) -> Result<(), String> {
+    let data_dir = state.data_dir.clone();
+    if !models::is_downloaded(&data_dir, &models::PICTURES) {
+        let id = book_id.to_string();
+        set_live(&id, Some(Live::Indexing { step: "pictures-download", done: 0, total: 0 }));
+        let report = move |done: u64, total: u64| {
+            set_live(&id, Some(Live::Indexing { step: "pictures-download", done, total }));
+        };
+        models::ensure(&data_dir, &models::PICTURES, &report).await?;
+    }
+    set_live(book_id, Some(Live::Indexing { step: "pictures-read", done: 0, total: 0 }));
+    let folder = data_dir.join("tmp").join(format!("pictures-{book_id}"));
+    let _ = std::fs::remove_dir_all(&folder);
+    let (pdf, out) = (PathBuf::from(path), folder.clone());
+    let found = tokio::task::spawn_blocking(move || pictures::extract(&pdf, &out))
+        .await
+        .map_err(|e| e.to_string())?;
+    let found = match found {
+        Ok(f) => f,
+        Err(e) => {
+            log::warn!("Ask: {e}");
+            Vec::new()
+        }
+    };
+
+    let total = found.len() as u64;
+    set_live(book_id, Some(Live::Indexing { step: "pictures", done: 0, total }));
+    let id = book_id.to_string();
+    let dir = data_dir.clone();
+    let files: Vec<PathBuf> = found.iter().map(|(_, f)| f.clone()).collect();
+    let embedded = tokio::task::spawn_blocking(move || -> Result<(Vec<usize>, Vec<Vec<f32>>), String> {
+        // Pictures that won't open are left out, with their pages.
+        let mut kept = Vec::new();
+        let mut images = Vec::new();
+        for (n, f) in files.iter().enumerate() {
+            if let Ok(img) = image::open(f) {
+                kept.push(n);
+                images.push(img.to_rgb8());
+            }
+        }
+        if images.is_empty() {
+            return Ok((kept, Vec::new()));
+        }
+        let model = models::picture_model(&dir)?;
+        let report = |done: usize| {
+            set_live(&id, Some(Live::Indexing { step: "pictures", done: done as u64, total }));
+        };
+        Ok((kept, model.embed_images(&images, &report)?))
+    })
+    .await
+    .map_err(|e| e.to_string());
+    let _ = std::fs::remove_dir_all(&folder);
+    let (kept, vecs) = embedded??;
+    let pages: Vec<i64> = kept.iter().map(|&n| found[n].0).collect();
+    let mut conn = state.db.lock().unwrap_or_else(|e| e.into_inner());
+    store::save_pictures(&mut conn, book_id, models::PICTURES.name, &pages, &vecs)
+        .map_err(|e| format!("could not save the pictures: {e}"))?;
+    log::info!("Ask: indexed {} pictures of book {book_id}", pages.len());
+    Ok(())
+}
+
+async fn index_text(state: &AppState, book_id: &str, path: &str) -> Result<usize, String> {
     let data_dir = state.data_dir.clone();
     if !models::is_downloaded(&data_dir, &models::EMBEDDER) {
         let id = book_id.to_string();

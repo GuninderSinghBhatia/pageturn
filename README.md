@@ -1,14 +1,17 @@
 # PageTurn — a multimodal RAG reader for your books
 
-**Ask your PDF questions and get cited answers drawn from its text *and* its pictures.** PageTurn is a Windows book reader with a built-in retrieval-augmented generation (RAG) pipeline: it searches every page with **hybrid search (BM25 + vectors, Reciprocal Rank Fusion)**, searches the book's **figures and diagrams with a vision-language embedding model (Qwen3-VL-Embedding-2B)**, checks passages and answers with **Self-RAG**, cites every page, and never uses pages you haven't read yet.
+**Ask your PDF questions and get cited answers drawn from its text *and* its pictures.** PageTurn is a Windows book reader with a built-in retrieval-augmented generation (RAG) pipeline: it searches every page with **hybrid search (BM25 + vectors, Reciprocal Rank Fusion)**, searches the book's **figures and diagrams with a vision-language embedding model (SigLIP in the app, on any CPU; Qwen3-VL-Embedding-2B in the Python research service)**, checks passages and answers with **Self-RAG**, cites every page, and never uses pages you haven't read yet.
 
 | Retrieval (hit@3, hand-checked golden set) | Text questions | Figure questions |
 | --- | --- | --- |
 | Vector search | 80% | — |
 | Hybrid (BM25 + vector, RRF) | **88%** | 67% |
-| **Multimodal** (hybrid + Qwen3-VL picture index) | **88%** | **100%** |
+| **Multimodal** (hybrid + Qwen3-VL picture index, Python) | **88%** | **100%** |
+| **Multimodal in the app** (hybrid + SigLIP picture index, Rust) | 84%¹ | **92%** |
 
-Questions about a chart or diagram ("what does the figure comparing X and Y show?") jumped from 67% to **100%** once pictures were searched, with no loss on ordinary text questions. [How it works ↓](#ask-the-book-multimodal-rag)
+Questions about a chart or diagram ("what does the figure comparing X and Y show?") jumped from 67% to **92–100%** once pictures were searched, with no loss on ordinary text questions.
+
+¹ The app's own PDF reading scores 84% on text with or without pictures (one near-tie the Python reader wins); after Ask's grader it is 88%, as in Python. The app runs it all on your computer's processor, with a 400 MB picture model that ships in the installer. [How it works ↓](#ask-the-book-multimodal-rag)
 
 It is also a reader that feels like a real book: two-page spreads, a realistic WebGL page flip, highlights, notes, ink and bookmarks, with tools that stay hidden until you reach for them.
 
@@ -63,7 +66,7 @@ It hides again 800 ms after the pointer leaves. It stays pinned while a tool is 
 - **Picture search:** figures, charts and diagrams are embedded with Qwen3-VL together with their captions, so questions about a diagram find its page.
 - **Who is this?:** select a name or term and get a summary of every mention so far.
 - **Spoiler Shield:** passages past the page you are on are never used.
-- Built into the app: every PDF you add is indexed in the background on your computer (hybrid search + Self-RAG), with the two small models that ship in the installer's `models` folder. Picture search runs in the Python RAG service (`rag-service/`), since the Qwen3-VL model needs about 4 GB and a graphics card. Answers are written by the AI you pick in Settings (your Claude or ChatGPT plan, or an API key).
+- Built into the app: every PDF you add is indexed in the background on your computer, text first (Ask works as soon as it's done), then its pictures, with the three models that ship in the installer's `models` folder. Answers are written by the AI you pick in Settings (your Claude or ChatGPT plan, or an API key).
 
 ### Help, notebook and your data
 
@@ -144,7 +147,7 @@ window shape (aspect lock)                 ├─ ReaderToolbar (hidden pill)
 INDEX (once per book)
 PDF ─┬─▶ text per page ─▶ chunks (500 chars, 100 overlap, page kept) ─┬─▶ all-MiniLM-L6-v2 ─▶ vector index
      │                                                                └─▶ BM25 keyword index
-     └─▶ pictures + "Figure X-Y" captions ─▶ Qwen3-VL-Embedding-2B ─▶ picture index
+     └─▶ pictures (≥ 200×150 px) ─▶ SigLIP (app) / Qwen3-VL-Embedding-2B (Python) ─▶ picture index
 
 ASK (nothing past your page)
 question ─┬─▶ vector search ──┐
@@ -154,9 +157,11 @@ question ─┬─▶ vector search ──┐
 
 1. **Hybrid search.** Vector search finds passages whose *meaning* is close to the question; BM25 finds the *exact words* (names, numbers, jargon) that vectors miss. The two ranked lists are merged with Reciprocal Rank Fusion. BM25 and RRF are hand-written, in Python and again in Rust with identical tokens and tie order.
 2. **Multimodal picture search.** Every picture in the PDF (161 in the test book) is extracted and embedded with **Qwen3-VL-Embedding-2B**, which puts images and text in the same vector space, so a typed question is compared directly with a diagram. Each picture is embedded *together with its figure caption*: with captions the right figure ranks first on 12 of 12 figure questions, against 7 of 12 for the picture alone. A picture hit stands for the text on its page and joins the fusion.
-3. **Knowing when to look at pictures.** Giving the picture list a fixed weight could not help figure questions without hurting text ones (weights 1 / 1.5 / 2 / 3 gave text 84 / 80 / 60 / 12%). So the picture list joins only when the closest picture is clearly closer than the next one (a distance gap ≥ 0.1), and then counts double. Result: figure questions 100%, text questions unchanged at 88%.
-4. **Self-RAG checks** ([paper](https://arxiv.org/abs/2310.11511)), done the practical way with small judges instead of a trained model: a cross-encoder (ms-marco-MiniLM-L6-v2) **grades** each passage against the question; if none pass, the question is **rewritten** and searched once more; after answering, a **ground** check looks for claims no passage backs and has the answer rewritten without them. Every loop runs at most once, and every search keeps the Spoiler Shield page limit.
-5. Only the kept passages go to the model, which answers from them and cites pages.
+3. **Knowing when to look at pictures.** Giving the picture list a fixed weight could not help figure questions without hurting text ones (weights 1 / 1.5 / 2 / 3 gave text 84 / 80 / 60 / 12%). So the picture list joins only when the closest picture is clearly closer than the next one (a distance gap ≥ 0.1 for Qwen, ≥ 0.02 for SigLIP), and then counts double. Result: figure questions 100%, text questions unchanged at 88%.
+4. **A small picture model for the app.** Qwen3-VL is 4 GB and wants a graphics card, so the app uses **SigLIP** (google/siglip-base-patch16-224), run in Rust with candle and shipped at half precision (406 MB). It was measured in Python first, and the Rust port only went ahead because it passed a rule set beforehand (beat 67% on figures without losing text questions). SigLIP can't read a picture and its caption as one input; scoring captions separately ranked figures well but blurred the line between figure and text questions, so the app scores the picture alone. The Rust vectors match Python's to a cosine of 0.99995 ([parity tests](src-tauri/src/rag/parity.rs)).
+5. **Pictures past the grader.** The cross-encoder grader reads text only, so it threw away chunks that a figure had found (figure questions fell to 7 of 12 through Ask). When a picture stands out, its page's chunk is now always kept: 11 of 12.
+6. **Self-RAG checks** ([paper](https://arxiv.org/abs/2310.11511)), done the practical way with small judges instead of a trained model: a cross-encoder (ms-marco-MiniLM-L6-v2) **grades** each passage against the question; if none pass, the question is **rewritten** and searched once more; after answering, a **ground** check looks for claims no passage backs and has the answer rewritten without them. Every loop runs at most once, and every search keeps the Spoiler Shield page limit.
+7. Only the kept passages go to the model, which answers from them and cites pages.
 
 **Retrieval results** (hit@3: the right page is in the top 3 passages; 25 text questions and 12 figure questions, page numbers checked against the PDF):
 
@@ -167,8 +172,11 @@ question ─┬─▶ vector search ──┐
 | Hybrid (BM25 + vector, RRF) | 88% | 67% | 4 of 4 |
 | Multimodal, picture list at equal weight | 84% | 83% | 4 of 4 |
 | **Multimodal, picture list gated by distance gap** | **88%** | **100%** | 4 of 4 |
+| SigLIP instead of Qwen3-VL (Python) | 88% | 100% | 4 of 4 |
+| **SigLIP in the app** (Rust, the app's own PDF reading) | 84% | 92% | — |
+| SigLIP in the app, through Ask's grader | 88% | 92% | — |
 
-The gap threshold was tuned on these same questions, so treat the 100% as optimistic until it is checked on a new book. Picture search adds about 0.2 s per question on an RTX 4060.
+The app's Rust pipeline extracts the same 161 pictures as Python; its one lost text question is a known near-tie between the two PDF readers. The gap thresholds were tuned on these same questions, so treat the figure numbers as optimistic until they are checked on a new book. In the app, picture search adds about 0.2 s per question on the processor (the answering AI takes seconds); indexing the test book's 161 pictures adds about a minute.
 
 **Self-RAG results** (25 questions, 8 off-topic questions, 5 chat messages):
 
@@ -184,7 +192,7 @@ The gap threshold was tuned on these same questions, so treat the 100% as optimi
 
 - Backed claims are judged by a different model (Qwen) from the one that answers, so no model grades its own work. No clear gain there yet.
 - The question rewrite fired once in 25 questions and didn't find the page that time; Ask said "I don't know" instead of guessing.
-- Scored with the Python version (`rag-service/`: FastAPI, LangGraph, Chroma, gpt-oss on Groq). The app runs the same text pipeline in Rust (hybrid search + grading: 22 of 25, enforced by the [parity test](src-tauri/src/rag/parity.rs)); multimodal picture search is in the Python service only, for now.
+- Scored with the Python version (`rag-service/`: FastAPI, LangGraph, Chroma, gpt-oss on Groq). The app runs the same pipeline in Rust (hybrid search + grading: 22 of 25; picture search: figures 11 of 12; both enforced by the [parity tests](src-tauri/src/rag/parity.rs)).
 - Test book: a 991-page technical book (2,990 chunks). The sets are small, so one question moves a score by 4 points.
 
 Details: [multimodal design](docs/superpowers/specs/2026-11-30-multimodal-images-design.md) · [rag-service/SELF_RAG.md](rag-service/SELF_RAG.md) · raw results in `rag-service/evals/results.csv` and `rag-service/evals/selfrag_results.csv`. Earlier retrieval experiments (a table-of-contents tree retriever and a Neo4j graph) are in `rag-service/` too; plain vectors beat them on cost.
@@ -193,7 +201,7 @@ Details: [multimodal design](docs/superpowers/specs/2026-11-30-multimodal-images
 
 Tauri 2 (Rust, WebView2) · rusqlite · reqwest · TypeScript (strict) · React 18 · Vite · Zustand · CSS Modules · pdfjs-dist · WebGL2 · zod · perfect-freehand · Vitest · Testing Library · Playwright · ESLint · Prettier
 
-Ask in the app: candle (all-MiniLM-L6-v2 and ms-marco-MiniLM-L6-v2 on the CPU) · hand-written BM25 + Reciprocal Rank Fusion · pdf-extract (patched, `src-tauri/vendor/`)
+Ask in the app: candle (all-MiniLM-L6-v2, ms-marco-MiniLM-L6-v2 and SigLIP on the CPU) · hand-written BM25 + Reciprocal Rank Fusion · lopdf + image (picture extraction) · pdf-extract (patched, `src-tauri/vendor/`)
 
 RAG service (where the pipeline is designed and measured): Python · FastAPI · LangChain · LangGraph · Chroma · sentence-transformers · Qwen3-VL-Embedding-2B (PyTorch, CUDA) · PyMuPDF · Groq (gpt-oss-120b / gpt-oss-20b) · pytest
 
@@ -202,7 +210,8 @@ RAG service (where the pipeline is designed and measured): Python · FastAPI · 
 ```
 src-tauri/       Rust backend: commands (library, annotations, settings, AI, look-up, rag,
                  web, export, window, app), SQLite + migrations, updater, installer config
-  src/rag/       Ask the book in the app: PDF text, chunks, models, vector store, Self-RAG
+  src/rag/       Ask the book in the app: PDF text and pictures, chunks, models (MiniLM, SigLIP),
+                 vector store, hybrid + picture search, Self-RAG
   vendor/        pdf-extract with a fix (see its Cargo.toml note)
 resources/       files the installer ships: sample book, models/ (fetched by scripts/fetch-models.mjs)
 src/shared/      types and the window.api contract

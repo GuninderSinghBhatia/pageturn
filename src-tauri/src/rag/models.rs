@@ -1,16 +1,21 @@
-//! The two small models Ask runs on this computer, downloaded the first time they're needed
-//! (the installer doesn't carry them) and kept in `<data>/models/`.
+//! The small models Ask runs on this computer. The installer ships them (`<install>/models/`);
+//! when that copy is missing they are downloaded the first time they're needed and kept in
+//! `<data>/models/`.
 //!
 //! - all-MiniLM-L6-v2: turns text into a 384-number vector (same model as the Python service,
 //!   so the same chunks get the same vectors).
 //! - ms-marco-MiniLM-L6-v2: a cross-encoder that reads question and chunk together and scores
 //!   how well the chunk answers the question (Self-RAG's grade check, with no LLM call).
+//! - siglip-base-patch16-224: puts pictures and text in one 768-number space, so a question
+//!   can be compared with the book's figures (picture search; same model as rag-service's
+//!   `RAG_PICTURE_MODEL=siglip`).
 //!
 //! Both run with candle (pure Rust, on the CPU). Files come from Hugging Face at a pinned
 //! revision; the weights are checked against their SHA-256 before use.
 use candle_core::{DType, Device, Tensor};
 use candle_nn::{Linear, Module, VarBuilder};
 use candle_transformers::models::bert::{BertModel, Config};
+use candle_transformers::models::siglip;
 use futures_util::StreamExt;
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
@@ -42,6 +47,14 @@ pub const RERANKER: Spec = Spec {
     max_len: 512,
 };
 
+pub const PICTURES: Spec = Spec {
+    name: "siglip-base-patch16-224",
+    repo: "google/siglip-base-patch16-224",
+    rev: "7fd15f0689c79d79e38b1c2e2e2370a7bf2761ed",
+    weights_sha256: "2c63cb7d1f2e95ba501893cbb8faeb4ea9a3af295498d35097126228659c2af8",
+    max_len: 64, // SigLIP was trained on text padded to exactly 64 tokens
+};
+
 const FILES: [&str; 3] = ["config.json", "tokenizer.json", "model.safetensors"];
 
 /// The installer's copy of the models: `<install folder>/models/<name>/`, set once at startup.
@@ -62,7 +75,7 @@ fn complete(dir: &Path) -> bool {
 }
 
 /// The installer's copy when it is complete, else the download folder.
-fn dir_of(data_dir: &Path, spec: &Spec) -> PathBuf {
+pub(crate) fn dir_of(data_dir: &Path, spec: &Spec) -> PathBuf {
     pick_dir(BUNDLED.get().map(PathBuf::as_path), data_dir, spec)
 }
 
@@ -81,7 +94,12 @@ pub fn is_downloaded(data_dir: &Path, spec: &Spec) -> bool {
 fn download_lock(spec: &Spec) -> &'static tokio::sync::Mutex<()> {
     static EMB: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
     static RR: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
-    let cell = if spec.name == EMBEDDER.name { &EMB } else { &RR };
+    static PIC: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
+    let cell = match spec.name {
+        n if n == EMBEDDER.name => &EMB,
+        n if n == RERANKER.name => &RR,
+        _ => &PIC,
+    };
     cell.get_or_init(|| tokio::sync::Mutex::new(()))
 }
 
@@ -354,6 +372,105 @@ impl Reranker {
     }
 }
 
+/// SigLIP: pictures and texts → 768-number unit vectors in one space (picture search).
+pub struct PictureModel {
+    model: siglip::Model,
+    tokenizer: Tokenizer,
+    device: Device,
+}
+
+/// SigLIP's picture size and its processor's normalization (preprocessor_config.json).
+pub const PICTURE_SIZE: u32 = 224;
+const PICTURE_BATCH: usize = 8;
+
+impl PictureModel {
+    pub fn load(dir: &Path) -> Result<Self, String> {
+        let device = Device::Cpu;
+        let config: siglip::Config = serde_json::from_str(
+            &std::fs::read_to_string(dir.join("config.json")).map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| format!("picture model config: {e}"))?;
+        let mut tokenizer =
+            Tokenizer::from_file(dir.join("tokenizer.json")).map_err(|e| format!("tokenizer: {e}"))?;
+        // Padded to exactly 64 with </s> (id 1), like the Python processor's padding="max_length".
+        tokenizer.with_padding(Some(PaddingParams {
+            strategy: tokenizers::PaddingStrategy::Fixed(PICTURES.max_len),
+            pad_id: 1,
+            pad_token: "</s>".into(),
+            ..Default::default()
+        }));
+        tokenizer
+            .with_truncation(Some(TruncationParams { max_length: PICTURES.max_len, ..Default::default() }))
+            .map_err(|e| format!("tokenizer: {e}"))?;
+        // Safety: as in `load`. The installer's copy is f16, a download f32: both load as f32.
+        let vb = unsafe {
+            VarBuilder::from_mmaped_safetensors(&[dir.join("model.safetensors")], DType::F32, &device)
+        }
+        .map_err(|e| format!("picture model weights: {e}"))?;
+        let model = siglip::Model::new(&config, vb).map_err(|e| format!("picture model: {e}"))?;
+        Ok(Self { model, tokenizer, device })
+    }
+
+    /// Unit vectors for texts (questions, captions).
+    pub fn embed_texts(&self, texts: &[String]) -> Result<Vec<Vec<f32>>, String> {
+        let enc = self
+            .tokenizer
+            .encode_batch(texts.to_vec(), true)
+            .map_err(|e| format!("tokenizer: {e}"))?;
+        let run = || -> candle_core::Result<Vec<Vec<f32>>> {
+            let rows: Vec<Tensor> = enc
+                .iter()
+                .map(|e| Tensor::new(e.get_ids(), &self.device))
+                .collect::<candle_core::Result<_>>()?;
+            unit_rows(&self.model.get_text_features(&Tensor::stack(&rows, 0)?)?)
+        };
+        run().map_err(|e| format!("picture model (text): {e}"))
+    }
+
+    /// Unit vectors for pictures, in batches, on the indexing threads (background priority).
+    /// `progress(done)` is called after each batch.
+    pub fn embed_images(
+        &self,
+        images: &[image::RgbImage],
+        progress: &(dyn Fn(usize) + Sync),
+    ) -> Result<Vec<Vec<f32>>, String> {
+        index_pool().install(|| {
+            let mut out = Vec::with_capacity(images.len());
+            for batch in images.chunks(PICTURE_BATCH) {
+                let run = || -> candle_core::Result<Vec<Vec<f32>>> {
+                    let pixels: Vec<Tensor> = batch
+                        .iter()
+                        .map(|img| pixel_values(img, &self.device))
+                        .collect::<candle_core::Result<_>>()?;
+                    unit_rows(&self.model.get_image_features(&Tensor::stack(&pixels, 0)?)?)
+                };
+                out.extend(run().map_err(|e| format!("picture model (image): {e}"))?);
+                progress(out.len());
+            }
+            Ok(out)
+        })
+    }
+}
+
+/// [3, 224, 224]: resized with a bicubic filter (the processor's resample=3), scaled to 0..1,
+/// then normalized with mean 0.5 and std 0.5, so -1..1.
+pub fn pixel_values(img: &image::RgbImage, device: &Device) -> candle_core::Result<Tensor> {
+    let small = image::imageops::resize(img, PICTURE_SIZE, PICTURE_SIZE, image::imageops::FilterType::CatmullRom);
+    let side = PICTURE_SIZE as usize;
+    let mut chw = vec![0f32; 3 * side * side];
+    for (x, y, p) in small.enumerate_pixels() {
+        for c in 0..3 {
+            chw[c * side * side + y as usize * side + x as usize] = p.0[c] as f32 / 255.0 * 2.0 - 1.0;
+        }
+    }
+    Tensor::from_vec(chw, (3, side, side), device)
+}
+
+fn unit_rows(t: &Tensor) -> candle_core::Result<Vec<Vec<f32>>> {
+    let norm = t.sqr()?.sum_keepdim(1)?.sqrt()?;
+    t.broadcast_div(&norm)?.to_vec2::<f32>()
+}
+
 /// Loaded once, then shared (each is about 90 MB in memory).
 pub fn embedder(data_dir: &Path) -> Result<Arc<Embedder>, String> {
     static E: OnceLock<std::sync::Mutex<Option<Arc<Embedder>>>> = OnceLock::new();
@@ -365,6 +482,19 @@ pub fn embedder(data_dir: &Path) -> Result<Arc<Embedder>, String> {
     let e = Arc::new(Embedder::load(&dir_of(data_dir, &EMBEDDER))?);
     *slot = Some(e.clone());
     Ok(e)
+}
+
+/// SigLIP, loaded once (about 800 MB in memory) and only when a book has pictures.
+pub fn picture_model(data_dir: &Path) -> Result<Arc<PictureModel>, String> {
+    static P: OnceLock<std::sync::Mutex<Option<Arc<PictureModel>>>> = OnceLock::new();
+    let cell = P.get_or_init(|| std::sync::Mutex::new(None));
+    let mut slot = cell.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(p) = slot.as_ref() {
+        return Ok(p.clone());
+    }
+    let p = Arc::new(PictureModel::load(&dir_of(data_dir, &PICTURES))?);
+    *slot = Some(p.clone());
+    Ok(p)
 }
 
 pub fn reranker(data_dir: &Path) -> Result<Arc<Reranker>, String> {
@@ -408,8 +538,8 @@ mod tests {
     fn fetch_models_can_read_these_specs() {
         let src = include_str!("models.rs");
         let consts = src.lines().filter(|l| l.starts_with("pub const ") && l.ends_with(": Spec = Spec {"));
-        assert_eq!(consts.count(), 2);
-        for spec in [&EMBEDDER, &RERANKER] {
+        assert_eq!(consts.count(), 3);
+        for spec in [&EMBEDDER, &RERANKER, &PICTURES] {
             for value in [spec.name, spec.repo, spec.rev, spec.weights_sha256] {
                 assert!(src.contains(&format!("\"{value}\"")), "{value} must be a plain string literal");
             }

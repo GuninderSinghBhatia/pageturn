@@ -131,3 +131,27 @@ the app):
   `spiece.model` once in `fetch-models.mjs`).
 - Picture pairing details for pages with more pictures than captions.
 - Claude writes all of it, Python measuring code included (user: "you build it").
+
+## As built (2026-12-02)
+
+Step 1 passed the stop rule: SigLIP, picture-only score, gap 0.02 gave text 88% and figures 100%
+hit@3 (fusion without pictures: 88% / 67%). Changes from the design above, each found by
+measuring:
+
+- **No captions in the app.** Scoring the caption ("caption", "max", "mean") ranked figures well
+  but made figure and text questions harder to tell apart; picture-only won. So the Rust side
+  stores one vector per picture and does no caption matching.
+- **Pictures are resized in the helper process** and saved at 224 x 224, so only small files
+  cross between processes.
+- **The grader keeps the picture's chunk.** Through Ask's cross-encoder grader, figure questions
+  fell to 7/12: it reads text only, and a figure's answer is in the figure. When a picture stands
+  out, its chunk is now kept first (`answer::with_picture`): figures 11/12 through Ask, text still
+  22/25.
+- **Rust results on the eval book** (`parity::picture_search_matches_python`): 161 of 161
+  pictures extracted; hybrid + pictures hit@3 text 21/25 (Python 22; q4 is the known near-tie),
+  figures 11/12 (Python 12/12).
+- **Speed:** the question's SigLIP vector takes about 210 ms on the CPU, over the 150 ms target.
+  SigLIP's text half always reads 64 tokens, so this can't be cut much; the answering AI takes
+  seconds per question.
+- **Installer:** SigLIP's weights are converted to f16 by scripts/fetch-models.mjs (406 MB;
+  vectors still match Python's to a cosine of 0.99995).

@@ -103,14 +103,20 @@ impl Bm25 {
 /// Reciprocal Rank Fusion: items best first by the sum of 1/(RRF_K + rank) over the lists (rank
 /// starts at 1). Ties keep the order items were first seen in.
 pub fn fuse(rankings: &[Vec<usize>], k: usize) -> Vec<usize> {
+    fuse_weighted(rankings, &vec![1.0; rankings.len()], k)
+}
+
+/// `fuse` with a weight per list: each list adds weight/(RRF_K + rank) (Python's `fuse(...,
+/// weights)`). Picture search counts its list double.
+pub fn fuse_weighted(rankings: &[Vec<usize>], weights: &[f64], k: usize) -> Vec<usize> {
     let mut order: Vec<usize> = Vec::new();
     let mut scores: HashMap<usize, f64> = HashMap::new();
-    for ranking in rankings {
+    for (ranking, weight) in rankings.iter().zip(weights) {
         for (rank, &item) in ranking.iter().enumerate() {
             if !scores.contains_key(&item) {
                 order.push(item);
             }
-            *scores.entry(item).or_default() += 1.0 / (RRF_K + rank as f64 + 1.0);
+            *scores.entry(item).or_default() += weight / (RRF_K + rank as f64 + 1.0);
         }
     }
     let mut ranked: Vec<(usize, usize)> = order.into_iter().enumerate().map(|(n, item)| (n, item)).collect();
@@ -157,6 +163,16 @@ mod tests {
     #[test]
     fn fuse_rewards_passages_found_by_both_lists() {
         assert_eq!(fuse(&[vec![1, 7, 3], vec![9, 7, 4]], 3)[0], 7);
+    }
+
+    #[test]
+    fn a_heavier_list_wins_the_fusion() {
+        // Items 0 and 9 both come first in one list: a tie, which item 0 wins by being seen
+        // first, until the second list counts double.
+        let lists = vec![vec![0, 1], vec![9]];
+        assert_eq!(fuse_weighted(&lists, &[1.0, 1.0], 1), vec![0]);
+        assert_eq!(fuse_weighted(&lists, &[1.0, 2.0], 1), vec![9]);
+        assert_eq!(fuse(&lists, 3), fuse_weighted(&lists, &[1.0, 1.0], 3));
     }
 
     #[test]

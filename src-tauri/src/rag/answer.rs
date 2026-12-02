@@ -147,6 +147,42 @@ async fn embed(state: &AppState, text: &str) -> Result<Vec<f32>, Value> {
     .map_err(fail)
 }
 
+/// The grader reads text only, so it can't tell that a chunk was found by its page's picture
+/// (the answer to a figure question is in the figure, not the text). When a picture stood out,
+/// its chunk is kept, first. In the eval this took figure questions through Ask from 7/12 to
+/// the picture search's own 11/12.
+pub fn with_picture(mut kept: Vec<usize>, picture: Option<usize>) -> Vec<usize> {
+    if let Some(p) = picture {
+        kept.retain(|&i| i != p);
+        kept.insert(0, p);
+        kept.truncate(KEEP);
+    }
+    kept
+}
+
+/// The question's SigLIP vector, for picture search; None when the book has no pictures or the
+/// picture model can't be loaded (Ask then searches text only, as before).
+async fn picture_query(state: &AppState, book: &store::BookIndex, text: &str) -> Option<Vec<f32>> {
+    if !book.has_pictures() {
+        return None;
+    }
+    let dir = state.data_dir.clone();
+    let text = text.to_string();
+    let got = tokio::task::spawn_blocking(move || {
+        let m = models::picture_model(&dir)?;
+        m.embed_texts(&[text]).map(|mut v| v.remove(0))
+    })
+    .await;
+    match got {
+        Ok(Ok(v)) => Some(v),
+        Ok(Err(e)) => {
+            log::warn!("Ask: picture search skipped: {e}");
+            None
+        }
+        Err(_) => None,
+    }
+}
+
 /// Each chunk's best score over all the texts it was graded against, kept above RERANK_MIN,
 /// best first, at most KEEP. `scores[t][c]` = chunk `found[c]` against text `t`.
 pub fn keep_best(scores: &[Vec<f32>], found: &[usize]) -> Vec<usize> {
@@ -229,8 +265,9 @@ async fn ask_inner(state: &AppState, book_id: &str, question: &str, page: i64) -
     }
 
     // Candidates come from vector + keyword search fused (hybrid), then the grader keeps the best.
-    let found = store::hybrid_search(&book, &q, question, CANDIDATES, Some(page));
-    let mut kept = grade(state, &book, question, None, &found).await;
+    let pq = picture_query(state, &book, question).await;
+    let found = store::search_all(&book, &q, question, CANDIDATES, Some(page), pq.as_deref());
+    let mut kept = with_picture(grade(state, &book, question, None, &found.chunks).await, found.picture);
     let mut query = question.to_string();
     if kept.is_empty() {
         match read_route(&llm(state, &route_or_rewrite_prompt(question)).await?, question) {
@@ -238,8 +275,10 @@ async fn ask_inner(state: &AppState, book_id: &str, question: &str, page: i64) -
             Route::Query(rewritten) => {
                 query = rewritten;
                 let q2 = embed(state, &query).await?;
-                let found = store::hybrid_search(&book, &q2, &query, CANDIDATES, Some(page));
-                kept = grade(state, &book, question, Some(query.as_str()), &found).await;
+                let pq2 = picture_query(state, &book, &query).await;
+                let found = store::search_all(&book, &q2, &query, CANDIDATES, Some(page), pq2.as_deref());
+                kept = grade(state, &book, question, Some(query.as_str()), &found.chunks).await;
+                kept = with_picture(kept, found.picture);
             }
         }
         if kept.is_empty() {
@@ -375,6 +414,14 @@ mod tests {
         let p = answer_prompt("q", "Page 1: text", &["LoRA was invented in 1990".into()]);
         assert!(p.contains("Leave them out") && p.contains("LoRA was invented in 1990"));
         assert!(!answer_prompt("q", "ctx", &[]).contains("Leave them out"));
+    }
+
+    #[test]
+    fn a_standing_out_picture_is_kept_first() {
+        assert_eq!(with_picture(vec![4, 5, 6], None), vec![4, 5, 6]);
+        assert_eq!(with_picture(vec![4, 5, 6], Some(9)), vec![9, 4, 5]);
+        assert_eq!(with_picture(vec![4, 9], Some(9)), vec![9, 4]);
+        assert_eq!(with_picture(vec![], Some(9)), vec![9]);
     }
 
     #[test]

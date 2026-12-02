@@ -7,5 +7,9 @@ fn main() {
     if args.len() == 3 && args[1] == pageturn_lib::PDF_HELPER_FLAG {
         std::process::exit(pageturn_lib::run_pdf_helper(&args[2]));
     }
+    // Helper mode: save one PDF's pictures for picture search and exit (see rag/pictures.rs).
+    if args.len() == 4 && args[1] == pageturn_lib::PICTURES_HELPER_FLAG {
+        std::process::exit(pageturn_lib::run_pictures_helper(&args[2], &args[3]));
+    }
     pageturn_lib::run()
 }
