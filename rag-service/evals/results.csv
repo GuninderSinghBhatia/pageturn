@@ -26,3 +26,17 @@ time,label,mode,hit_rate,within_1_page,refused_offtopic,avg_pages_covered,avg_re
 2026-11-30T06:47:48,gap0.1-pw1,multimodal,0.833,0.917,0/0,3.0,1.28,0
 2026-11-30T06:48:27,gap0.1-pw2,multimodal,0.880,0.880,4/4,3.0,0.69,0
 2026-11-30T06:48:58,gap0.1-pw2,multimodal,1.000,1.000,0/0,3.0,1.02,0
+2026-12-02T06:44:53,siglip-image-g0.022,multimodal,0.880,0.880,4/4,3.0,0.39,0
+2026-12-02T06:45:24,siglip-image-g0.022,multimodal,0.917,1.000,0/0,3.0,0.58,0
+2026-12-02T06:45:59,siglip-mean-g0.047,multimodal,0.880,0.880,4/4,3.0,0.35,0
+2026-12-02T06:46:31,siglip-mean-g0.047,multimodal,0.750,0.833,0/0,3.0,0.55,0
+2026-12-02T06:47:10,siglip-image-g0.015,multimodal,0.880,0.880,4/4,3.0,0.36,0
+2026-12-02T06:47:39,siglip-image-g0.015,multimodal,1.000,1.000,0/0,3.0,0.56,0
+2026-12-02T06:48:14,siglip-image-g0.03,multimodal,0.880,0.880,4/4,3.0,0.35,0
+2026-12-02T06:48:43,siglip-image-g0.03,multimodal,0.917,1.000,0/0,3.0,0.51,0
+2026-12-02T06:49:34,siglip-image-g0.01,multimodal,0.840,0.880,4/4,3.0,0.41,0
+2026-12-02T06:50:04,siglip-image-g0.01,multimodal,1.000,1.000,0/0,3.0,0.50,0
+2026-12-02T06:50:37,siglip-image-g0.005,multimodal,0.800,0.840,4/4,3.0,0.36,0
+2026-12-02T06:51:06,siglip-image-g0.005,multimodal,0.917,0.917,0/0,3.0,0.49,0
+2026-12-02T06:51:48,siglip-image-g0.02,multimodal,0.880,0.880,4/4,3.0,0.36,0
+2026-12-02T06:52:15,siglip-image-g0.02,multimodal,1.000,1.000,0/0,3.0,0.52,0

@@ -16,3 +16,5 @@ langchain-groq
 langchain-neo4j
 langchain-experimental
 langchain-huggingface
+sentencepiece
+protobuf

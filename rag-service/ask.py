@@ -156,11 +156,16 @@ PICTURE_WEIGHT = 2.0  # how much the picture list counts in the fusion; the text
 # (distance gap >= PICTURE_GAP). On the eval questions, figure questions had gaps of 0.07-0.30 and
 # text questions 0.00-0.07, so without this check pictures crowd out text answers.
 PICTURE_GAP = 0.1
+# The same rule for SigLIP (RAG_PICTURE_MODEL=siglip), whose similarities sit closer together. On the
+# eval questions text questions had picture gaps of 0.000-0.021; any threshold from 0.015 to 0.03 kept
+# text hit@3 at 88% (0.01: 84%), and 0.02 (the middle) gave figures 100%. Tuned on the eval set.
+SIGLIP_PICTURE_GAP = 0.02
 
 
 def stands_out(found: list[tuple[int, str, float]]) -> bool:
     """True when the closest picture is at least PICTURE_GAP (or RAG_PICTURE_GAP) closer than the next."""
-    gap = float(os.getenv("RAG_PICTURE_GAP", PICTURE_GAP))
+    default = SIGLIP_PICTURE_GAP if os.getenv("RAG_PICTURE_MODEL", "qwen") == "siglip" else PICTURE_GAP
+    gap = float(os.getenv("RAG_PICTURE_GAP", default))
     return len(found) >= 2 and found[1][2] - found[0][2] >= gap
 
 
@@ -190,7 +195,10 @@ def _picture_model():
 
 def picture_pages(question: str, book_id: str | None, max_page: int | None, n: int) -> list[tuple[int, str, float]]:
     """(page, picture file, distance) for the n pictures closest to the question, best first.
-    Empty when the book has no indexed pictures (the model is then never loaded)."""
+    Empty when the book has no indexed pictures (the model is then never loaded).
+    RAG_PICTURE_MODEL=siglip uses the small model the app ships instead of Qwen."""
+    if os.getenv("RAG_PICTURE_MODEL", "qwen") == "siglip":
+        return siglip_picture_pages(question, book_id, max_page, n)
     pictures = _pictures()
     where = book_where(book_id, max_page)
     if not pictures.get(where=where, limit=1, include=[])["ids"]:
@@ -319,3 +327,47 @@ def who_is(name: str, current_page: int, book_id: str = DEFAULT_BOOK) -> dict:
 
 if __name__ == "__main__":
     print(ask_question("What is a tokenizer?"))
+
+
+# SigLIP keeps a picture's vector and its caption's vector apart (it can't embed both as one input).
+# PICTURE_SCORE says how a question is scored against a picture: "image", "caption" (the caption's
+# text; pictures without one fall back to the image), "max" or "mean" of the two.
+PICTURE_SCORE = "image"  # best on the evals: "mean" ranked figures better (first on 10 of 12, image 6)
+# but its gaps don't separate figure questions from text ones (figures 75% at a text-safe threshold).
+
+
+def combine(image: float, caption: float | None, how: str) -> float:
+    """One similarity for a picture from its image and caption similarities (see PICTURE_SCORE)."""
+    if caption is None or how == "image":
+        return image
+    if how == "caption":
+        return caption
+    if how == "max":
+        return max(image, caption)
+    return (image + caption) / 2
+
+
+def siglip_picture_pages(question: str, book_id: str | None, max_page: int | None,
+                         n: int) -> list[tuple[int, str, float]]:
+    """picture_pages with SigLIP. distance = 1 - combined cosine similarity."""
+    import index_images
+    import siglip
+
+    where = book_where(book_id, max_page)
+    images = index_images.image_collection(index_images.SIGLIP_IMAGES).get(
+        where=where, include=["embeddings", "metadatas"])
+    if not images["ids"]:
+        return []
+    caps = index_images.image_collection(index_images.SIGLIP_CAPTIONS).get(
+        where=where, include=["embeddings"])
+    caption_vec = dict(zip(caps["ids"], caps["embeddings"]))
+    q = siglip.embed_texts([question])[0]
+    dot = lambda v: float(sum(a * b for a, b in zip(q, v)))
+    how = os.getenv("RAG_PICTURE_SCORE", PICTURE_SCORE)
+    scored = []
+    for pid, vec, meta in zip(images["ids"], images["embeddings"], images["metadatas"]):
+        cap = caption_vec.get(pid)
+        score = combine(dot(vec), None if cap is None else dot(cap), how)
+        scored.append((meta["page"], meta["path"], 1.0 - score))
+    scored.sort(key=lambda s: s[2])
+    return scored[:n]
