@@ -135,6 +135,8 @@ def test_budget_and_missing_key(monkeypatch):
 
 def test_missing_key_runs_fixed_pipeline(monkeypatch):
     from agent import ask_agent
+    monkeypatch.setenv("PYTHON_DOTENV_DISABLED", "1")
+    monkeypatch.setenv("RAG_DECIDER", "jev")
     monkeypatch.delenv("AI_GATEWAY_API_KEY", raising=False)
     result = ask_agent("Who?", 3, "b", fallback=lambda write: {"answer": "fixed", "context_pages": [2]})
     assert result["answer"] == "fixed"
@@ -144,6 +146,7 @@ def test_missing_key_runs_fixed_pipeline(monkeypatch):
 
 def test_benchmark_stops_before_fallback_generation(monkeypatch):
     from agent import ask_agent
+    monkeypatch.setenv("PYTHON_DOTENV_DISABLED", "1")
     monkeypatch.setenv("RAG_DECIDER", "jev")
     monkeypatch.delenv("AI_GATEWAY_API_KEY", raising=False)
     with pytest.raises(Unavailable, match="missing gateway key"):
