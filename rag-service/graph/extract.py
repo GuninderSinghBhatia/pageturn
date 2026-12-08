@@ -1,23 +1,11 @@
 import json
-import os
 import re
 
-from langchain_groq import ChatGroq
+from desktop_model import DesktopProviderError, llm
 from pydantic import BaseModel, Field
 
 from ask import collection
 from tree import invoke_paced
-
-# Small model on purpose: extraction runs over thousands of chunks later (G2),
-# and Groq's free tier is limited. Same setting name tree.py uses.
-llm = ChatGroq(
-    model=os.getenv("RAG_TREE_MODEL", "openai/gpt-oss-20b"),
-    api_key=os.getenv("GROQ_API_KEY"),
-    # Pulling names out of 500 characters needs little thinking; "low" cuts the hidden
-    # reasoning tokens, which were most of the cost per chunk.
-    reasoning_effort=os.getenv("RAG_GRAPH_REASONING", "low"),
-)
-
 
 # ---- Step 3: the strict shape the model must answer in ----
 
@@ -56,11 +44,6 @@ Answer with JSON only, in exactly this shape, nothing before or after it:
 Text:
 {text}
 """
-
-# Step 5: ask for plain JSON text (not "tool call" mode) and parse it ourselves,
-# so a slightly messy answer can be repaired instead of thrown away.
-json_llm = llm.bind(response_format={"type": "json_object"})
-
 
 def parse_json_answer(raw: str) -> Extraction:
     """Turn the model's text into an Extraction. Raises ValueError if it cannot."""
@@ -113,8 +96,10 @@ def extract(text: str, retries: int = 2) -> Extraction:
     last_error = None
     for attempt in range(retries + 1):
         try:
-            raw = invoke_paced(json_llm, prompt).content
+            raw = invoke_paced(llm, prompt).content
             return clean(parse_json_answer(raw))
+        except DesktopProviderError:
+            raise
         except Exception as error:
             last_error = error
             print(f"extract attempt {attempt + 1} failed: {str(error)[:200]}")

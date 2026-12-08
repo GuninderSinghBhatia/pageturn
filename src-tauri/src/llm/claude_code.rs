@@ -150,6 +150,10 @@ fn spare() -> &'static Mutex<Option<(String, Child)>> {
 /// A ready process for `model`: the spare if it fits and is still running, else a new one.
 /// Starts the next spare either way.
 fn take_process(model: &str) -> Result<Child, ProviderErr> {
+    // A service completion helper exits after one reply. A warm spare would outlive it.
+    if std::env::args().nth(1).as_deref() == Some("--pageturn-rag-complete") {
+        return spawn(model);
+    }
     let ready = {
         let mut slot = spare().lock().unwrap_or_else(|e| e.into_inner());
         match slot.take() {

@@ -1,27 +1,16 @@
 import json
-import os
 import time
 from pathlib import Path
 
 import pymupdf
 from dotenv import load_dotenv
-from langchain_groq import ChatGroq
+from desktop_model import DesktopProviderError, llm
 
 load_dotenv()
 
 HERE = Path(__file__).parent
 BOOK = HERE / "docs" / "_OceanofPDF.com_AI_Engineering_Building_Applications_-_Chip_Huyen.pdf"
 TREE_FILE = HERE / "data" / "tree.json"
-
-# Low reasoning effort: ~6 hidden tokens instead of ~160 per call (Groq's free tier allows 8,000
-# tokens a minute and 200,000 a day per model). RAG_TREE_MODEL picks the model that writes
-# summaries and navigates the tree.
-llm = ChatGroq(
-    model=os.getenv("RAG_TREE_MODEL", "openai/gpt-oss-120b"),
-    api_key=os.getenv("GROQ_API_KEY"),
-    reasoning_effort="low",
-)
-
 
 class TokenBudget:
     """Keeps LLM usage under the provider's tokens-per-minute limit by sleeping when needed."""
@@ -58,6 +47,8 @@ def invoke_paced(model, prompt: str, budget: TokenBudget | None = None, retries:
         budget.wait_for(estimate)
         try:
             reply = model.invoke(prompt)
+        except DesktopProviderError:
+            raise
         except Exception:
             if attempt == retries - 1:
                 raise

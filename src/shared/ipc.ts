@@ -54,6 +54,15 @@ export type RagAnswer =
       answer: string
       pages: number[]
       related?: RagRelated[]
+      citations?: {
+        id: string
+        book: string
+        app_book?: string
+        title: string
+        page: number
+        chapter?: string | null
+      }[]
+      uncertain?: boolean
       /** The book has not been indexed for Ask yet (the answer is only a notice). */
       notIndexed?: boolean
     }

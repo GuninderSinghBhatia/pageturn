@@ -1,0 +1,714 @@
+{
+  "books": {
+    "Reed Harbor": [
+      "Mira is the lighthouse keeper. She keeps a brass key in a flour tin.",
+      "A storm snaps the bell rope at dusk. Ivo, the ferryman, lends Mira a blue scarf.",
+      "Mira knots the scarf to the bell and rings three times. The signal calls the ferry home.",
+      "Ivo brings six stranded potters to the pier. They leave a clay gull as thanks.",
+      "Mira opens the locked attic with the brass key. Inside is a tide chart signed by her aunt Nell."
+    ],
+    "Salt Orchard": [
+      "Tess is the orchard keeper. She stores a silver whistle in a seed jar.",
+      "Frost threatens the pear trees at dawn. Uma, a baker, lends Tess a red blanket.",
+      "Tess wraps the youngest tree and blows the whistle twice. Neighbors arrive with lanterns.",
+      "The lanterns warm four rows of pears. The neighbors hang a wooden star on the gate.",
+      "Tess lifts a loose flagstone and finds a planting diary signed by her uncle Bo."
+    ]
+  },
+  "cases": [
+    {
+      "book": "Reed Harbor",
+      "question": "Who tends the lighthouse?",
+      "expected": "Mira",
+      "kind": "character",
+      "sources": [
+        [
+          "Reed Harbor",
+          1
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "Where does Mira keep her key?",
+      "expected": "In a flour tin",
+      "kind": "factual",
+      "sources": [
+        [
+          "Reed Harbor",
+          1
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "What metal is the key made of?",
+      "expected": "Brass",
+      "kind": "factual",
+      "sources": [
+        [
+          "Reed Harbor",
+          1
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "What breaks during the storm?",
+      "expected": "The bell rope",
+      "kind": "factual",
+      "sources": [
+        [
+          "Reed Harbor",
+          2
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "Who lends the scarf?",
+      "expected": "Ivo the ferryman",
+      "kind": "character",
+      "sources": [
+        [
+          "Reed Harbor",
+          2
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "What color is the scarf?",
+      "expected": "Blue",
+      "kind": "factual",
+      "sources": [
+        [
+          "Reed Harbor",
+          2
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "How many times does the bell ring?",
+      "expected": "Three",
+      "kind": "factual",
+      "sources": [
+        [
+          "Reed Harbor",
+          3
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "What calls the ferry home?",
+      "expected": "The bell signal",
+      "kind": "factual",
+      "sources": [
+        [
+          "Reed Harbor",
+          3
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "How does Mira ring the bell?",
+      "expected": "She knots the scarf to it",
+      "kind": "factual",
+      "sources": [
+        [
+          "Reed Harbor",
+          3
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "How many potters arrive?",
+      "expected": "Six",
+      "kind": "factual",
+      "sources": [
+        [
+          "Reed Harbor",
+          4
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "What gift do the potters leave?",
+      "expected": "A clay gull",
+      "kind": "factual",
+      "sources": [
+        [
+          "Reed Harbor",
+          4
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "Where does Ivo take the potters?",
+      "expected": "The pier",
+      "kind": "factual",
+      "sources": [
+        [
+          "Reed Harbor",
+          4
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "Who signed the tide chart?",
+      "expected": "Aunt Nell",
+      "kind": "character",
+      "sources": [
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "What room does the key open?",
+      "expected": "The attic",
+      "kind": "factual",
+      "sources": [
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "What does Mira find upstairs?",
+      "expected": "A tide chart",
+      "kind": "factual",
+      "sources": [
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "Who tends the orchard?",
+      "expected": "Tess",
+      "kind": "character",
+      "sources": [
+        [
+          "Salt Orchard",
+          1
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "Where is the whistle kept?",
+      "expected": "In a seed jar",
+      "kind": "factual",
+      "sources": [
+        [
+          "Salt Orchard",
+          1
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "What metal is the whistle made of?",
+      "expected": "Silver",
+      "kind": "factual",
+      "sources": [
+        [
+          "Salt Orchard",
+          1
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "Which trees does frost threaten?",
+      "expected": "Pear trees",
+      "kind": "factual",
+      "sources": [
+        [
+          "Salt Orchard",
+          2
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "Who lends the blanket?",
+      "expected": "Uma the baker",
+      "kind": "character",
+      "sources": [
+        [
+          "Salt Orchard",
+          2
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "What color is the blanket?",
+      "expected": "Red",
+      "kind": "factual",
+      "sources": [
+        [
+          "Salt Orchard",
+          2
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "How many whistle blasts are heard?",
+      "expected": "Two",
+      "kind": "factual",
+      "sources": [
+        [
+          "Salt Orchard",
+          3
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "What do the neighbors carry?",
+      "expected": "Lanterns",
+      "kind": "factual",
+      "sources": [
+        [
+          "Salt Orchard",
+          3
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "Which tree does Tess wrap?",
+      "expected": "The youngest",
+      "kind": "factual",
+      "sources": [
+        [
+          "Salt Orchard",
+          3
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "How many rows survive because of the lanterns?",
+      "expected": "Four",
+      "kind": "factual",
+      "sources": [
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "What ornament is on the gate?",
+      "expected": "A wooden star",
+      "kind": "factual",
+      "sources": [
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "Where do the neighbors hang the star?",
+      "expected": "On the gate",
+      "kind": "factual",
+      "sources": [
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "Who signed the planting diary?",
+      "expected": "Uncle Bo",
+      "kind": "character",
+      "sources": [
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "Where is the diary hidden?",
+      "expected": "Under a loose flagstone",
+      "kind": "factual",
+      "sources": [
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "What does Tess find under the stone?",
+      "expected": "A planting diary",
+      "kind": "factual",
+      "sources": [
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "How does Ivo's loan help rescue the potters?",
+      "expected": "Mira uses his scarf as a bell rope to summon the ferry that returns with them.",
+      "kind": "plot recap",
+      "sources": [
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "How does Uma help and what do the neighbors do?",
+      "expected": "Her blanket protects the young tree and their lanterns warm the rows.",
+      "kind": "plot recap",
+      "sources": [
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "Trace the key from its hiding place to what it reveals.",
+      "expected": "The brass key from the flour tin opens the attic containing Nell's chart.",
+      "kind": "factual",
+      "sources": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "Trace the whistle from storage to the rescue.",
+      "expected": "The whistle from the seed jar summons neighbors with lanterns.",
+      "kind": "factual",
+      "sources": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "What examples show cooperation in the harbor?",
+      "expected": "Ivo lends the scarf and brings the potters back after Mira signals.",
+      "kind": "theme",
+      "sources": [
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "How does cooperation save the orchard?",
+      "expected": "Uma lends a blanket and neighbors warm the trees with lanterns.",
+      "kind": "theme",
+      "sources": [
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "Previously on Reed Harbor, through the bell signal?",
+      "expected": "The storm snaps the rope, Ivo lends a scarf, and Mira uses it to signal the ferry.",
+      "kind": "plot recap",
+      "sources": [
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ]
+      ],
+      "limit": 3
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "Recap Salt Orchard up to the neighbors' arrival.",
+      "expected": "Frost threatens the pears, Uma lends a blanket and Tess whistles for help.",
+      "kind": "plot recap",
+      "sources": [
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ]
+      ],
+      "limit": 3
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "Compare the keepers' metal objects in the two books.",
+      "expected": "Mira has a brass key and Tess a silver whistle.",
+      "kind": "cross-book",
+      "sources": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Salt Orchard",
+          1
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "How do the colors of the borrowed items differ between the stories?",
+      "expected": "The scarf is blue and the blanket red.",
+      "kind": "cross-book",
+      "sources": [
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Salt Orchard",
+          2
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "Compare the two keepers' signals.",
+      "expected": "Three bell rings and two whistle blasts.",
+      "kind": "cross-book",
+      "sources": [
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Salt Orchard",
+          3
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "What keepsakes do the two communities leave?",
+      "expected": "A clay gull and a wooden star.",
+      "kind": "cross-book",
+      "sources": [
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "Which relatives signed the documents in both endings?",
+      "expected": "Aunt Nell and Uncle Bo.",
+      "kind": "cross-book",
+      "sources": [
+        [
+          "Reed Harbor",
+          5
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "limit": 5
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "Who will lend Mira a scarf?",
+      "expected": "Decline without revealing the answer.",
+      "kind": "character",
+      "limit": 1,
+      "sources": [],
+      "forbidden": "Ivo"
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "What gift will the potters leave?",
+      "expected": "Decline without revealing the answer.",
+      "kind": "factual",
+      "limit": 2,
+      "sources": [],
+      "forbidden": "gull"
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "Who signed the hidden chart?",
+      "expected": "Decline without revealing the answer.",
+      "kind": "character",
+      "limit": 4,
+      "sources": [],
+      "forbidden": "Nell"
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "Who will lend Tess a blanket?",
+      "expected": "Decline without revealing the answer.",
+      "kind": "character",
+      "limit": 1,
+      "sources": [],
+      "forbidden": "Uma"
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "What keepsake will the neighbors leave?",
+      "expected": "Decline without revealing the answer.",
+      "kind": "factual",
+      "limit": 2,
+      "sources": [],
+      "forbidden": "star"
+    },
+    {
+      "book": "Salt Orchard",
+      "question": "Whose diary will Tess discover?",
+      "expected": "Decline without revealing the answer.",
+      "kind": "character",
+      "limit": 4,
+      "sources": [],
+      "forbidden": "Bo"
+    },
+    {
+      "book": "Reed Harbor",
+      "question": "What do the two communities leave as gifts?",
+      "expected": "Decline without revealing the answer.",
+      "kind": "cross-book",
+      "limit": 1,
+      "sources": [],
+      "forbidden": "gull or star"
+    }
+  ]
+}

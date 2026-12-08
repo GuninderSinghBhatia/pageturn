@@ -9,6 +9,7 @@ different chunk count never leaves stale ids behind.
 """
 import argparse
 from pathlib import Path
+from agent_cache import passages
 
 import chromadb
 from sentence_transformers import SentenceTransformer
@@ -49,6 +50,7 @@ def index_book(book_id: str, pdf: str, collection, model, progress=None) -> int:
         end = start + WRITE_BATCH
         collection.upsert(ids=ids[start:end], documents=text[start:end],
                           embeddings=embeddings[start:end], metadatas=metadata[start:end])
+    passages.invalidate()
     return len(chunks)
 
 

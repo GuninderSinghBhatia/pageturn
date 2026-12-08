@@ -88,6 +88,7 @@ fn spawn_service(logs_dir: &Path) -> Result<(), String> {
     cmd.args(["-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", PORT])
         .current_dir(&dir)
         .env("PYTHONUNBUFFERED", "1")
+        .env("PAGETURN_APP_EXE", std::env::current_exe().map_err(|e| e.to_string())?)
         .stdin(Stdio::null())
         .stdout(out)
         .stderr(err);

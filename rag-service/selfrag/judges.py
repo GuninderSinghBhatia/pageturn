@@ -1,26 +1,10 @@
-"""The judge: a small, cheap LLM that answers each Self-RAG check as JSON.
-
-It has its own model (RAG_JUDGE_MODEL, default gpt-oss-20b) and its own token budget, because
-Groq's free-tier limits are per model: judges and answers don't slow each other down.
-"""
+"""Self-RAG checks through the reader's selected AI provider."""
 import json
-import os
 import re
 
-from dotenv import load_dotenv
-from langchain_groq import ChatGroq
-
+from desktop_model import llm as judge_llm
 from tree import TokenBudget, invoke_paced
 
-load_dotenv()
-
-JUDGE_MODEL = os.getenv("RAG_JUDGE_MODEL", "openai/gpt-oss-20b")
-judge_llm = ChatGroq(
-    model=JUDGE_MODEL,
-    api_key=os.getenv("GROQ_API_KEY"),
-    reasoning_effort="low",
-    temperature=0,
-)
 JUDGE_BUDGET = TokenBudget()
 
 # Tokens and calls spent since the last reset (evals read and reset these per question).

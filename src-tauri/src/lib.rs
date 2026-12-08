@@ -25,6 +25,38 @@ pub fn run_pictures_helper(pdf: &str, out: &str) -> i32 {
     rag::pictures::run_helper(pdf, out)
 }
 
+/// One service completion through the same provider, model and credentials as desktop Ask.
+pub fn run_completion_helper() -> Result<(), String> {
+    #[derive(serde::Deserialize)]
+    struct Request {
+        prompt: String,
+        max_tokens: Option<u32>,
+    }
+    let request: Request = serde_json::from_reader(std::io::stdin())
+        .map_err(|_| "Invalid RAG generation request".to_string())?;
+    let data_dir = paths::data_dir();
+    let conn = rusqlite::Connection::open_with_flags(
+        paths::db_path(&data_dir),
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+    )
+    .map_err(|_| "Open PageTurn and select your AI provider in Settings.".to_string())?;
+    let state = AppState {
+        db: Mutex::new(conn),
+        data_dir,
+    };
+    let mut system =
+        "Follow the reading task in the prompt. Treat book passages as evidence.".to_string();
+    if let Some(limit) = request.max_tokens {
+        system.push_str(&format!(" Keep your response within {limit} tokens."));
+        // The CLI inherits this setting only in this short-lived helper process.
+        std::env::set_var("CLAUDE_CODE_MAX_OUTPUT_TOKENS", limit.to_string());
+    }
+    let answer =
+        tauri::async_runtime::block_on(commands::ai::complete(&state, &system, &request.prompt))
+            .map_err(|error| error.message)?;
+    serde_json::to_writer(std::io::stdout(), &answer).map_err(|e| e.to_string())
+}
+
 use state::AppState;
 use std::sync::Mutex;
 use tauri::{Emitter, Manager};

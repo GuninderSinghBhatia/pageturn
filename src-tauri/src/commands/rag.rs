@@ -82,7 +82,7 @@ async fn post_for_answer(base: &str, path: &str, payload: Value) -> Value {
     let res = match client
         .post(format!("{base}{path}"))
         .json(&payload)
-        // Self-RAG makes several LLM calls, paced under Groq's rate limit.
+        // Self-RAG makes several LLM calls, through the reader's provider.
         .timeout(Duration::from_secs(180))
         .send()
         .await
@@ -91,10 +91,15 @@ async fn post_for_answer(base: &str, path: &str, payload: Value) -> Value {
         Err(_) => return fail(UNREACHABLE),
     };
     if !res.status().is_success() {
-        return fail(format!(
-            "rag-service answered HTTP {}",
-            res.status().as_u16()
-        ));
+        let status = res.status().as_u16();
+        if status == 502 {
+            if let Ok(body) = res.json::<Value>().await {
+                if let Some(message) = body["provider_error"].as_str() {
+                    return fail(message);
+                }
+            }
+        }
+        return fail(format!("rag-service answered HTTP {status}"));
     }
     let body: Value = match res.json().await {
         Ok(b) => b,
@@ -120,6 +125,21 @@ async fn post_for_answer(base: &str, path: &str, payload: Value) -> Value {
         json!({ "ok": true, "answer": answer, "pages": pages.into_iter().collect::<Vec<_>>() });
     if body.get("not_indexed").and_then(Value::as_bool) == Some(true) {
         out["notIndexed"] = json!(true); // the Ask drawer shows indexing progress instead
+    }
+    if let Some(citations) = body.get("citations") {
+        let Some(items) = citations.as_array() else {
+            return unexpected();
+        };
+        if items.iter().any(|c| {
+            ["id", "book", "title"]
+                .iter()
+                .any(|k| c[*k].as_str().is_none())
+                || c["page"].as_i64().unwrap_or(0) <= 0
+        }) {
+            return unexpected();
+        }
+        out["citations"] = citations.clone();
+        out["uncertain"] = json!(body["uncertain"] == true);
     }
     if let Some(related) = body.get("related") {
         match related_ok(related) {
@@ -252,7 +272,9 @@ fn not_indexed(app: &tauri::AppHandle, state: &AppState, id: &str) -> AppResult<
         return Ok(None);
     }
     crate::rag::index::enqueue(app, vec![(id.to_string(), book_path(state, id)?)], false);
-    Ok(Some(json!({ "ok": true, "answer": "", "pages": [], "notIndexed": true })))
+    Ok(Some(
+        json!({ "ok": true, "answer": "", "pages": [], "notIndexed": true }),
+    ))
 }
 
 fn open_book(id: Option<String>) -> AppResult<String> {
@@ -312,7 +334,30 @@ pub async fn rag_ask(
         }
         return Ok(crate::rag::answer::ask(&state, &id, &question, page).await);
     }
-    let payload = json!({ "question": question, "current_page": page, "book_id": book_ok(book_id)? });
+    let book = book_ok(book_id)?;
+    if health(RAG_URL).await["body"]["agent"] != true {
+        let payload = json!({ "question": question, "current_page": page, "book_id": book });
+        return Ok(post_for_answer(RAG_URL, "/ask", payload).await);
+    }
+    let (library, notes) = state.with_db(|db| {
+        let mut books = db.prepare(
+            "SELECT id, substr(coalesce(title, id), 1, 500), max(coalesce(last_page, 1), 1)
+             FROM books WHERE removed_at IS NULL ORDER BY (id = ?1) DESC, last_opened_at DESC"
+        )?;
+        let library = books.query_map([book.as_deref()], |r| Ok(json!({
+            "book_id": r.get::<_, String>(0)?, "title": r.get::<_, String>(1)?, "page": r.get::<_, i64>(2)?
+        })))?.collect::<Result<Vec<_>, _>>()?;
+        let mut notes_stmt = db.prepare(
+            "SELECT page, substr(body, 1, 4000) FROM notes WHERE book_id = ?1 AND page BETWEEN 1 AND ?2
+             ORDER BY updated_at DESC LIMIT 500"
+        )?;
+        let notes = notes_stmt.query_map(rusqlite::params![book, page], |r| Ok(json!({
+            "page": r.get::<_, i64>(0)?, "text": r.get::<_, String>(1)?
+        })))?.collect::<Result<Vec<_>, _>>()?;
+        Ok((library, notes))
+    })?;
+    let payload = json!({ "question": question, "current_page": page, "book_id": book,
+                          "library": library, "notes": notes });
     Ok(post_for_answer(RAG_URL, "/ask", payload).await)
 }
 
@@ -333,7 +378,15 @@ pub async fn rag_who(
         }
         return Ok(crate::rag::answer::who(&state, &id, &name, page).await);
     }
-    let payload = json!({ "name": name, "current_page": page, "book_id": book_ok(book_id)? });
+    let book = book_ok(book_id)?;
+    let title = if let Some(id) = &book {
+        state.with_db(|db| crate::models::get_book_row(db, id))?
+            .and_then(|row| row.title)
+            .map(|s| s.chars().take(500).collect::<String>())
+    } else {
+        None
+    };
+    let payload = json!({ "name": name, "current_page": page, "book_id": book, "title": title });
     Ok(post_for_answer(RAG_URL, "/who", payload).await)
 }
 

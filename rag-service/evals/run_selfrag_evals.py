@@ -5,12 +5,11 @@ Run from rag-service/:   python -m evals.run_selfrag_evals [plain|self|both] [la
 Per mode, over questions.json + selfrag_questions.json:
   hit@3          answerable: the expected page is among the cited pages
   answered       answerable: the reply is not "I don't know"
-  faithful       answerable + answered: share of answers with no unsupported claim, judged by a
-                 DIFFERENT model from the Self-RAG judge (RAG_EVAL_JUDGE), so it can't grade its own work
+  faithful       answerable + answered: share of answers with no unsupported claim, judged through the selected desktop model
   off-topic ok   refused, or cited no pages
   chat ok        cited no pages (no book search shown for "thanks!")
   spoiler leaks  cited pages past current_page (must be 0)
-  seconds        per question, without the pauses that keep us under Groq's rate limit
+  seconds        per question, without the pauses that keep us under the request budget
   tokens         per question, answer model + judge model
 Appends one row per mode to evals/selfrag_results.csv.
 """
@@ -22,7 +21,6 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from langchain_groq import ChatGroq
 
 import ask
 import tree
@@ -52,10 +50,7 @@ def counted(model, prompt, budget=None):
 
 ask.invoke_paced = counted
 
-# The eval judge: another model family, with its own Groq bucket and its own pacing.
-# Qwen, because the Self-RAG checks use gpt-oss; its thinking is hidden so the reply is just JSON.
-eval_llm = ChatGroq(model=os.getenv("RAG_EVAL_JUDGE", "qwen/qwen3.8-27b"),
-                    api_key=os.getenv("GROQ_API_KEY"), temperature=0, reasoning_format="hidden")
+eval_llm = tree.llm
 EVAL_BUDGET = tree.TokenBudget(per_minute=5000)
 
 

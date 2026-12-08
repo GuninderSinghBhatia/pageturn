@@ -4,7 +4,7 @@ from sentence_transformers import SentenceTransformer
 load_dotenv()
 import os
 from pathlib import Path
-from langchain_groq import ChatGroq
+from desktop_model import llm
 from tree import invoke_paced
 from typing import List
 
@@ -13,8 +13,6 @@ client = chromadb.PersistentClient(path=str(Path(__file__).parent / "data" / "ch
 collection = client.get_or_create_collection("books")
 
 model = SentenceTransformer("all-MiniLM-L6-v2")
-
-llm = ChatGroq(model=os.getenv("RAG_ANSWER_MODEL", "openai/gpt-oss-120b"), api_key=os.getenv("GROQ_API_KEY"))
 
 # --- One index per book --------------------------------------------------------------------------
 # Every chunk carries a book_id; each search is filtered to one book. The app sends its own id for
@@ -252,7 +250,7 @@ def is_ahead(results : List ,current_page :int ) -> bool :
    return ahead > len(results) / 2
 
 
-def ask_question(question : str, current_page : int | None = None, book_id: str = DEFAULT_BOOK) -> dict :
+def ask_question(question : str, current_page : int | None = None, book_id: str = DEFAULT_BOOK, *, write_answer=None) -> dict :
     """
     Asks a question to the LLM using the provided context.
     current_page: Spoiler Shield. Only text up to this page is used; if the best matches are
@@ -266,9 +264,9 @@ def ask_question(question : str, current_page : int | None = None, book_id: str 
             return {"answer": "You haven't got there yet.", "context_pages": []}
     context = retrieve(question, max_page=current_page, book_id=book_id)
     prompt = build_prompt(question, context)
-    response = invoke_paced(llm, prompt)
+    answer = write_answer(prompt) if write_answer else invoke_paced(llm, prompt).content
     pages = [item['metadata']['page'] for item in context]
-    return {"answer": response.content, "context_pages": pages}
+    return {"answer": answer, "context_pages": pages}
 
 
 WHO_MAX_KEYWORD_CHUNKS = 8  # mentions sent to the LLM, spread evenly over the pages read so far
@@ -304,7 +302,7 @@ def build_who_prompt(name: str, context: list) -> str:
     """
 
 
-def who_is(name: str, current_page: int, book_id: str = DEFAULT_BOOK) -> dict:
+def who_is(name: str, current_page: int, book_id: str = DEFAULT_BOOK, *, write_answer=None) -> dict:
     """Spoiler-safe history of a name: everything up to current_page, nothing after.
 
     Keyword search finds every mention; vector search adds passages about it that never use the name.
@@ -321,8 +319,9 @@ def who_is(name: str, current_page: int, book_id: str = DEFAULT_BOOK) -> dict:
         if not any(c["text"] == m["text"] for m in context):
             context.append(c)
     context.sort(key=lambda c: c["metadata"]["page"])
-    response = invoke_paced(llm, build_who_prompt(name, context))
-    return {"answer": response.content, "context_pages": [c["metadata"]["page"] for c in context]}
+    prompt = build_who_prompt(name, context)
+    answer = write_answer(prompt) if write_answer else invoke_paced(llm, prompt).content
+    return {"answer": answer, "context_pages": [c["metadata"]["page"] for c in context]}
 
 
 if __name__ == "__main__":

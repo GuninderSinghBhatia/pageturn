@@ -1,6 +1,8 @@
 import os
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, Request
+from fastapi.responses import JSONResponse
+from desktop_model import DesktopProviderError
 from pydantic import BaseModel, Field
 
 import indexer
@@ -10,13 +12,32 @@ from graph.retrieve import related_terms
 app = FastAPI()
 
 
+@app.exception_handler(DesktopProviderError)
+async def desktop_error(_request: Request, exc: DesktopProviderError):
+    return JSONResponse(status_code=502, content={"provider_error": str(exc)})
+
+
+class LibraryBook(BaseModel):
+    book_id: str = Field(min_length=1, max_length=200)
+    title: str = Field(max_length=500)
+    page: int = Field(ge=1)
+
+
+class ReaderNote(BaseModel):
+    text: str = Field(max_length=4000)
+    page: int = Field(ge=1)
+
+
 class AskRequest(BaseModel):
+    library: list[LibraryBook] = Field(default_factory=list)
+    notes: list[ReaderNote] = Field(default_factory=list, max_length=500)
     question: str = Field(min_length=1, max_length=500)
     current_page: int | None = Field(default=None, ge=1)
     book_id: str | None = Field(default=None, max_length=200)  # the app's id for the open book
 
 
 class WhoRequest(BaseModel):
+    title: str | None = Field(default=None, max_length=500)
     name: str = Field(min_length=1, max_length=100)
     current_page: int = Field(ge=1)
     book_id: str | None = Field(default=None, max_length=200)
@@ -44,7 +65,8 @@ def handle_index_status(book_id: str = Query(min_length=1, max_length=200, patte
 
 @app.get("/health")
 def handle_health_check():
-    return {"status": "healthy"}
+    agent = os.getenv("RAG_MODE") == "agent"
+    return {"status": "healthy", "agent": agent, "decider": os.getenv("RAG_DECIDER", "jev") if agent else None}
 
 
 @app.post("/ask")
@@ -52,6 +74,9 @@ def handle_ask(req: AskRequest):
     book = resolve_book(req.book_id)
     if book is None:
         return NOT_INDEXED
+    if os.getenv("RAG_MODE") == "agent":
+        from agent import ask_agent
+        return ask_agent(req.question, req.current_page, book, req.library, req.notes)
     if os.getenv("RAG_MODE", "self") == "self":
         from selfrag.graph import ask_self  # imported here: loads LangGraph only when used
 
@@ -68,7 +93,15 @@ def handle_who(req: WhoRequest):
     # Graph RAG (G6): also list what this term connects to. Empty when Neo4j is not running.
     # The graph was built from book1 only.
     related = related_terms(name, req.current_page) if book == DEFAULT_BOOK else []
-    return {**who_is(name, req.current_page, book), "related": related}
+    if os.getenv("RAG_MODE") == "agent":
+        from agent import ask_agent
+        active = LibraryBook(book_id=req.book_id or book, title=req.title or "Current book", page=req.current_page)
+        result = ask_agent(f"Who is {name} and how are they connected to the story so far?",
+                           req.current_page, book, library=[active],
+                           fallback=lambda write: who_is(name, req.current_page, book, write_answer=write))
+    else:
+        result = who_is(name, req.current_page, book)
+    return {**result, "related": related}
 
 
 @app.get("/graph/node")

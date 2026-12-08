@@ -13,6 +13,7 @@ against 7 for the picture alone. --no-captions embeds the picture alone. Re-runn
 import argparse
 import time
 from pathlib import Path
+from agent_cache import passages
 
 from PIL import Image
 
@@ -60,6 +61,7 @@ def index_images(book_id: str, pdf: str, collection, model, progress=None, capti
             metadatas=[{"book_id": book_id, "page": p["page"], "kind": "image", "path": p["path"],
                         "caption": p.get("caption", "")} for p in pictures],
         )
+    passages.invalidate()
     return len(pictures)
 
 
@@ -100,6 +102,7 @@ def index_images_siglip(book_id: str, pdf: str, progress=None) -> int:
             captions.upsert(ids=[ids[n] for n in with_caption],
                             embeddings=siglip.embed_texts([pictures[n]["caption"] for n in with_caption]),
                             metadatas=[metas[n] for n in with_caption])
+    passages.invalidate()
     return len(pictures)
 
 

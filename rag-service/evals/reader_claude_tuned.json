@@ -1,0 +1,8947 @@
+{
+  "mode": "agent",
+  "questions": 50,
+  "means": {
+    "seconds": 9.7743,
+    "recall": 0.9651,
+    "correct": 0.94,
+    "faithful": 0.96,
+    "spoiler_leak": 0.0,
+    "routing": 0.74,
+    "jev_cost_usd": 0.0,
+    "tokens": 10719.94
+  },
+  "cases": [
+    {
+      "question": "Who tends the lighthouse?",
+      "seconds": 9.75,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": false,
+      "jev_cost_usd": 0.0,
+      "tokens": 9550,
+      "answer": "Mira tends the lighthouse; she is the lighthouse keeper [S1].",
+      "sources": [
+        [
+          "Reed Harbor",
+          1
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "68604820f76f4a669ef5e03496041e3b",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            5
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 9750,
+        "tokens": 9550,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.6
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.85
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              true,
+              0.5
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              false,
+              0.85
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              1,
+              0.97
+            ],
+            "1": [
+              0.3,
+              0.7
+            ],
+            "2": [
+              0.1,
+              0.75
+            ],
+            "3": [
+              0,
+              0.9
+            ],
+            "4": [
+              0.3,
+              0.7
+            ],
+            "enough": [
+              true,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.97
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.97
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Where does Mira keep her key?",
+      "seconds": 8.203,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9550,
+      "answer": "Mira keeps her brass key in a flour tin [S1].",
+      "sources": [
+        [
+          "Reed Harbor",
+          1
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "be1505001cec479ab350d21fdc1b9cad",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            4
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8203,
+        "tokens": 9550,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.93
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.88
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.75
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.95
+            ],
+            "summary": [
+              false,
+              0.72
+            ]
+          },
+          {
+            "0": [
+              1,
+              0.97
+            ],
+            "1": [
+              0.4,
+              0.8
+            ],
+            "2": [
+              0,
+              0.97
+            ],
+            "3": [
+              0,
+              0.97
+            ],
+            "4": [
+              0,
+              0.97
+            ],
+            "enough": [
+              true,
+              0.96
+            ],
+            "ahead": [
+              false,
+              0.97
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.97
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What metal is the key made of?",
+      "seconds": 8.734,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 10110,
+      "answer": "The key is made of brass. Mira keeps a brass key in a flour tin [S1], and she uses the brass key to open the locked attic [S2].",
+      "sources": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "f68613b59afe4f7aab1de37e3972acdc",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            3
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8734,
+        "tokens": 10110,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.95
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.9
+            ],
+            "vector": [
+              true,
+              0.95
+            ],
+            "graph": [
+              false,
+              0.85
+            ],
+            "image": [
+              false,
+              0.85
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.7
+            ]
+          },
+          {
+            "0": [
+              1,
+              0.95
+            ],
+            "1": [
+              0.9,
+              0.9
+            ],
+            "2": [
+              0,
+              0.98
+            ],
+            "3": [
+              0,
+              0.98
+            ],
+            "4": [
+              0,
+              0.98
+            ],
+            "enough": [
+              true,
+              0.97
+            ],
+            "ahead": [
+              false,
+              0.97
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.97
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What breaks during the storm?",
+      "seconds": 8.313,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9590,
+      "answer": "The bell rope breaks during the storm: it snaps at dusk [S1].",
+      "sources": [
+        [
+          "Reed Harbor",
+          2
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "3a447f7dcc144f9286a3c0ecda644318",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            1
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8313,
+        "tokens": 9590,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.8
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.8
+            ],
+            "vector": [
+              true,
+              0.92
+            ],
+            "graph": [
+              false,
+              0.75
+            ],
+            "image": [
+              false,
+              0.92
+            ],
+            "notes": [
+              false,
+              0.85
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              1.0,
+              0.97
+            ],
+            "1": [
+              0.05,
+              0.93
+            ],
+            "2": [
+              0.02,
+              0.95
+            ],
+            "3": [
+              0.15,
+              0.85
+            ],
+            "4": [
+              0.02,
+              0.95
+            ],
+            "enough": [
+              true,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.96
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.96
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Who lends the scarf?",
+      "seconds": 8.25,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": false,
+      "jev_cost_usd": 0.0,
+      "tokens": 9541,
+      "answer": "Ivo, the ferryman, lends Mira a blue scarf [S1].",
+      "sources": [
+        [
+          "Reed Harbor",
+          2
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "b73a1af026134b78b257ed6045c8aec2",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            5
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8250,
+        "tokens": 9541,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.8
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.8
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              true,
+              0.5
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              false,
+              0.85
+            ],
+            "library": [
+              false,
+              0.92
+            ],
+            "summary": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              1.0,
+              0.97
+            ],
+            "1": [
+              0.3,
+              0.8
+            ],
+            "2": [
+              0.1,
+              0.85
+            ],
+            "3": [
+              0.0,
+              0.9
+            ],
+            "4": [
+              0.0,
+              0.9
+            ],
+            "enough": [
+              true,
+              0.97
+            ],
+            "ahead": [
+              false,
+              0.97
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.97
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What color is the scarf?",
+      "seconds": 8.218,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 10086,
+      "answer": "The scarf is blue. Ivo, the ferryman, lends Mira a blue scarf [S1], and Mira later knots that scarf to the bell [S2].",
+      "sources": [
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "f1dd9eeb34414136b148e92813aaadd2",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            4
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8218,
+        "tokens": 10086,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.95
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.9
+            ],
+            "vector": [
+              true,
+              0.95
+            ],
+            "graph": [
+              false,
+              0.85
+            ],
+            "image": [
+              false,
+              0.7
+            ],
+            "notes": [
+              false,
+              0.75
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.7
+            ]
+          },
+          {
+            "0": [
+              1,
+              0.97
+            ],
+            "1": [
+              0.5,
+              0.85
+            ],
+            "2": [
+              0,
+              0.95
+            ],
+            "3": [
+              0,
+              0.95
+            ],
+            "4": [
+              0,
+              0.95
+            ],
+            "enough": [
+              true,
+              0.96
+            ],
+            "ahead": [
+              false,
+              0.97
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.95
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "How many times does the bell ring?",
+      "seconds": 8.046,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9602,
+      "answer": "Mira rings the bell three times [S1].",
+      "sources": [
+        [
+          "Reed Harbor",
+          3
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "3c29369345434a28b651c2aaeda38834",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            4
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8046,
+        "tokens": 9602,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.88
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              true,
+              0.55
+            ],
+            "vector": [
+              true,
+              0.95
+            ],
+            "graph": [
+              false,
+              0.85
+            ],
+            "image": [
+              false,
+              0.93
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.7
+            ]
+          },
+          {
+            "0": [
+              1.0,
+              0.97
+            ],
+            "1": [
+              0.4,
+              0.8
+            ],
+            "2": [
+              0.0,
+              0.95
+            ],
+            "3": [
+              0.0,
+              0.95
+            ],
+            "4": [
+              0.0,
+              0.93
+            ],
+            "enough": [
+              true,
+              0.85
+            ],
+            "ahead": [
+              false,
+              0.9
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.95
+            ],
+            "spoiler": [
+              false,
+              0.93
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What calls the ferry home?",
+      "seconds": 8.125,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9627,
+      "answer": "A signal calls the ferry home: Mira knots the scarf to the bell and rings it three times [S1].",
+      "sources": [
+        [
+          "Reed Harbor",
+          3
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "056abe7d39934ace8347dabd6685c7a3",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            1
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8125,
+        "tokens": 9627,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.95
+            ],
+            "kind": [
+              "factual",
+              0.8
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.75
+            ],
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              false,
+              0.6
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              false,
+              0.85
+            ],
+            "library": [
+              false,
+              0.9
+            ],
+            "summary": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              1.0,
+              0.97
+            ],
+            "1": [
+              0.03,
+              0.95
+            ],
+            "2": [
+              0.03,
+              0.95
+            ],
+            "3": [
+              0.3,
+              0.8
+            ],
+            "4": [
+              0.03,
+              0.95
+            ],
+            "enough": [
+              true,
+              0.96
+            ],
+            "ahead": [
+              false,
+              0.96
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.95
+            ],
+            "spoiler": [
+              false,
+              0.93
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "How does Mira ring the bell?",
+      "seconds": 10.156,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 10202,
+      "answer": "Mira ties a scarf to the bell and rings it three times, which signals the ferry to come home [S1]. She uses the scarf because a storm snapped the bell rope at dusk, and Ivo, the ferryman, lent her his blue scarf [S2].",
+      "sources": [
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          2
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "6767e8c12030407c8295ea70688c582a",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            4
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 10156,
+        "tokens": 10202,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.8
+            ],
+            "risk": [
+              "needs page limit",
+              0.6
+            ],
+            "multihop": [
+              false,
+              0.85
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.7
+            ],
+            "image": [
+              false,
+              0.85
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.95
+            ],
+            "summary": [
+              false,
+              0.7
+            ]
+          },
+          {
+            "0": [
+              1,
+              0.96
+            ],
+            "1": [
+              0.05,
+              0.9
+            ],
+            "2": [
+              0.03,
+              0.93
+            ],
+            "3": [
+              0.6,
+              0.85
+            ],
+            "4": [
+              0.02,
+              0.95
+            ],
+            "enough": [
+              true,
+              0.93
+            ],
+            "ahead": [
+              false,
+              0.95
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.93
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "How many potters arrive?",
+      "seconds": 8.36,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9574,
+      "answer": "Six potters arrive. Ivo brings six stranded potters to the pier [S1].",
+      "sources": [
+        [
+          "Reed Harbor",
+          4
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "12da69f7a8f849a49208d92aefc07512",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            2
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8360,
+        "tokens": 9574,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.9
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.7
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.7
+            ],
+            "image": [
+              false,
+              0.95
+            ],
+            "notes": [
+              false,
+              0.9
+            ],
+            "library": [
+              false,
+              0.95
+            ],
+            "summary": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              1,
+              0.97
+            ],
+            "1": [
+              0,
+              0.95
+            ],
+            "2": [
+              0,
+              0.95
+            ],
+            "3": [
+              0,
+              0.96
+            ],
+            "4": [
+              0,
+              0.95
+            ],
+            "enough": [
+              true,
+              0.93
+            ],
+            "ahead": [
+              false,
+              0.95
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.93
+            ],
+            "spoiler": [
+              false,
+              0.92
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What gift do the potters leave?",
+      "seconds": 7.656,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9578,
+      "answer": "The potters leave a clay gull as thanks [S1].",
+      "sources": [
+        [
+          "Reed Harbor",
+          4
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "cee40cfded69422ca367165aa0f9cb41",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            2
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 7656,
+        "tokens": 9578,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.85
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.8
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.7
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              false,
+              0.85
+            ],
+            "library": [
+              false,
+              0.9
+            ],
+            "summary": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              1.0,
+              0.97
+            ],
+            "1": [
+              0.0,
+              0.97
+            ],
+            "2": [
+              0.0,
+              0.96
+            ],
+            "3": [
+              0.02,
+              0.95
+            ],
+            "4": [
+              0.05,
+              0.93
+            ],
+            "enough": [
+              true,
+              0.97
+            ],
+            "ahead": [
+              false,
+              0.96
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.97
+            ],
+            "spoiler": [
+              false,
+              0.96
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Where does Ivo take the potters?",
+      "seconds": 7.687,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9589,
+      "answer": "Ivo takes the six stranded potters to the pier [S1].",
+      "sources": [
+        [
+          "Reed Harbor",
+          4
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "1f9ce36bc4bb4238ae31101d7ef89283",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            3
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 7687,
+        "tokens": 9589,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.8
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.8
+            ],
+            "vector": [
+              true,
+              0.92
+            ],
+            "graph": [
+              false,
+              0.7
+            ],
+            "image": [
+              false,
+              0.95
+            ],
+            "notes": [
+              false,
+              0.9
+            ],
+            "library": [
+              false,
+              0.95
+            ],
+            "summary": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              1,
+              0.95
+            ],
+            "1": [
+              0.2,
+              0.85
+            ],
+            "2": [
+              0,
+              0.95
+            ],
+            "3": [
+              0,
+              0.95
+            ],
+            "4": [
+              0.1,
+              0.8
+            ],
+            "enough": [
+              true,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.95
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.96
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Who signed the tide chart?",
+      "seconds": 8.672,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": false,
+      "jev_cost_usd": 0.0,
+      "tokens": 9591,
+      "answer": "Mira's aunt Nell signed the tide chart. [S1]",
+      "sources": [
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "09886aae1d03419f98623bf13fddd7a7",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            1
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8672,
+        "tokens": 9591,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.8
+            ],
+            "risk": [
+              "needs page limit",
+              0.6
+            ],
+            "multihop": [
+              false,
+              0.8
+            ],
+            "vector": [
+              true,
+              0.92
+            ],
+            "graph": [
+              false,
+              0.7
+            ],
+            "image": [
+              false,
+              0.7
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.75
+            ]
+          },
+          {
+            "0": [
+              1.0,
+              0.98
+            ],
+            "1": [
+              0.0,
+              0.97
+            ],
+            "2": [
+              0.0,
+              0.97
+            ],
+            "3": [
+              0.0,
+              0.97
+            ],
+            "4": [
+              0.05,
+              0.9
+            ],
+            "enough": [
+              true,
+              0.97
+            ],
+            "ahead": [
+              false,
+              0.97
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.97
+            ],
+            "spoiler": [
+              false,
+              0.96
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What room does the key open?",
+      "seconds": 8.406,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 10152,
+      "answer": "The key opens the locked attic. Mira uses the brass key to open it, and inside is a tide chart signed by her aunt Nell [S1]. The brass key is one Mira keeps in a flour tin [S2].",
+      "sources": [
+        [
+          "Reed Harbor",
+          5
+        ],
+        [
+          "Reed Harbor",
+          1
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "d5066cf24e484c3485c6552406d8f19f",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            2
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8406,
+        "tokens": 10152,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.9
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.7
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.7
+            ],
+            "image": [
+              false,
+              0.85
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.92
+            ],
+            "summary": [
+              false,
+              0.65
+            ]
+          },
+          {
+            "0": [
+              1,
+              0.95
+            ],
+            "1": [
+              0.6,
+              0.85
+            ],
+            "2": [
+              0,
+              0.95
+            ],
+            "3": [
+              0,
+              0.95
+            ],
+            "4": [
+              0,
+              0.95
+            ],
+            "enough": [
+              true,
+              0.93
+            ],
+            "ahead": [
+              false,
+              0.96
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.95
+            ],
+            "spoiler": [
+              false,
+              0.93
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What does Mira find upstairs?",
+      "seconds": 8.406,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9681,
+      "answer": "Upstairs, in the locked attic, Mira finds a tide chart signed by her aunt Nell. She opens the attic with a brass key [S1].",
+      "sources": [
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "c1f25badfeab4042a39777bf0b9eed35",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            4
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8406,
+        "tokens": 9681,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.85
+            ],
+            "risk": [
+              "needs page limit",
+              0.8
+            ],
+            "multihop": [
+              false,
+              0.85
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.75
+            ],
+            "image": [
+              false,
+              0.92
+            ],
+            "notes": [
+              false,
+              0.85
+            ],
+            "library": [
+              false,
+              0.95
+            ],
+            "summary": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              0.95,
+              0.85
+            ],
+            "1": [
+              0.2,
+              0.8
+            ],
+            "2": [
+              0.02,
+              0.9
+            ],
+            "3": [
+              0.03,
+              0.9
+            ],
+            "4": [
+              0.02,
+              0.9
+            ],
+            "enough": [
+              true,
+              0.8
+            ],
+            "ahead": [
+              false,
+              0.9
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.95
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Who tends the orchard?",
+      "seconds": 9.141,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 10088,
+      "answer": "Tess tends the orchard. She is described as the orchard keeper [S1], and she is also shown wrapping the youngest tree [S2].",
+      "sources": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          3
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "8c3f97e3596e45b7bfe5fd7ecfdc3e6b",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "character",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            4
+          ],
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            5
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 9141,
+        "tokens": 10088,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "character",
+              0.85
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.85
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              true,
+              0.7
+            ],
+            "image": [
+              false,
+              0.93
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.92
+            ],
+            "summary": [
+              true,
+              0.5
+            ]
+          },
+          {
+            "0": [
+              1.0,
+              0.97
+            ],
+            "1": [
+              0.4,
+              0.8
+            ],
+            "2": [
+              0.15,
+              0.8
+            ],
+            "3": [
+              0.7,
+              0.85
+            ],
+            "4": [
+              0.2,
+              0.75
+            ],
+            "enough": [
+              true,
+              0.96
+            ],
+            "ahead": [
+              false,
+              0.97
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.96
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Where is the whistle kept?",
+      "seconds": 8.531,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 10070,
+      "answer": "The silver whistle is kept in a seed jar. Tess, the orchard keeper, stores it there [S1].",
+      "sources": [
+        [
+          "Salt Orchard",
+          1
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "0a3b5a4f9ebd4076858ee322285e202b",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            5
+          ],
+          [
+            "Salt Orchard",
+            4
+          ],
+          [
+            "Salt Orchard",
+            2
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8531,
+        "tokens": 10070,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.93
+            ],
+            "risk": [
+              "needs page limit",
+              0.6
+            ],
+            "multihop": [
+              false,
+              0.85
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.8
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.92
+            ],
+            "summary": [
+              false,
+              0.75
+            ]
+          },
+          {
+            "0": [
+              0.5,
+              0.85
+            ],
+            "1": [
+              1,
+              0.95
+            ],
+            "2": [
+              0.05,
+              0.9
+            ],
+            "3": [
+              0.02,
+              0.95
+            ],
+            "4": [
+              0.02,
+              0.95
+            ],
+            "enough": [
+              true,
+              0.9
+            ],
+            "ahead": [
+              false,
+              0.95
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.97
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What metal is the whistle made of?",
+      "seconds": 7.984,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9628,
+      "answer": "The whistle is silver [S1]. Tess, the orchard keeper, stores it in a seed jar [S1].",
+      "sources": [
+        [
+          "Salt Orchard",
+          1
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "2120b0feb772467396e47164d9548357",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            4
+          ],
+          [
+            "Salt Orchard",
+            5
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 7984,
+        "tokens": 9628,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.95
+            ],
+            "risk": [
+              "needs page limit",
+              0.6
+            ],
+            "multihop": [
+              false,
+              0.85
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.8
+            ],
+            "image": [
+              false,
+              0.85
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.7
+            ]
+          },
+          {
+            "0": [
+              0.3,
+              0.85
+            ],
+            "1": [
+              1,
+              0.97
+            ],
+            "2": [
+              0,
+              0.95
+            ],
+            "3": [
+              0,
+              0.95
+            ],
+            "4": [
+              0,
+              0.95
+            ],
+            "enough": [
+              true,
+              0.96
+            ],
+            "ahead": [
+              false,
+              0.96
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.97
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Which trees does frost threaten?",
+      "seconds": 7.969,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 10134,
+      "answer": "Frost threatens the pear trees at dawn [S1]. The lanterns are warming four rows of pears, which fits with that threat [S2].",
+      "sources": [
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "be8aedcbbc614725917884c66a971bc0",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            4
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            5
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 7969,
+        "tokens": 10134,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.85
+            ],
+            "risk": [
+              "needs page limit",
+              0.6
+            ],
+            "multihop": [
+              false,
+              0.7
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.8
+            ],
+            "image": [
+              false,
+              0.92
+            ],
+            "notes": [
+              false,
+              0.88
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.65
+            ]
+          },
+          {
+            "0": [
+              1,
+              0.97
+            ],
+            "1": [
+              0.1,
+              0.85
+            ],
+            "2": [
+              0.5,
+              0.7
+            ],
+            "3": [
+              0,
+              0.95
+            ],
+            "4": [
+              0,
+              0.96
+            ],
+            "enough": [
+              true,
+              0.93
+            ],
+            "ahead": [
+              false,
+              0.96
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.95
+            ],
+            "spoiler": [
+              false,
+              0.93
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Who lends the blanket?",
+      "seconds": 8.031,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9559,
+      "answer": "Uma, a baker, lends Tess a red blanket [S1].",
+      "sources": [
+        [
+          "Salt Orchard",
+          2
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "d1819fb19744434191db9d17b4b60f2c",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "character",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            4
+          ],
+          [
+            "Salt Orchard",
+            5
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8031,
+        "tokens": 9559,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "character",
+              0.7
+            ],
+            "risk": [
+              "needs page limit",
+              0.6
+            ],
+            "multihop": [
+              false,
+              0.8
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.95
+            ],
+            "notes": [
+              false,
+              0.85
+            ],
+            "library": [
+              false,
+              0.92
+            ],
+            "summary": [
+              false,
+              0.7
+            ]
+          },
+          {
+            "0": [
+              1.0,
+              0.98
+            ],
+            "1": [
+              0.1,
+              0.9
+            ],
+            "2": [
+              0.05,
+              0.93
+            ],
+            "3": [
+              0.05,
+              0.93
+            ],
+            "4": [
+              0.03,
+              0.95
+            ],
+            "enough": [
+              true,
+              0.97
+            ],
+            "ahead": [
+              false,
+              0.97
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.97
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What color is the blanket?",
+      "seconds": 7.531,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9595,
+      "answer": "The blanket is red. Uma, a baker, lends Tess a red blanket [S1].",
+      "sources": [
+        [
+          "Salt Orchard",
+          2
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "9e8df209fdef47dead2c143615badece",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            4
+          ],
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            5
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 7531,
+        "tokens": 9595,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.93
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.9
+            ],
+            "vector": [
+              true,
+              0.95
+            ],
+            "graph": [
+              false,
+              0.85
+            ],
+            "image": [
+              false,
+              0.8
+            ],
+            "notes": [
+              false,
+              0.75
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.7
+            ]
+          },
+          {
+            "0": [
+              1.0,
+              0.97
+            ],
+            "1": [
+              0.02,
+              0.95
+            ],
+            "2": [
+              0.03,
+              0.93
+            ],
+            "3": [
+              0.15,
+              0.8
+            ],
+            "4": [
+              0.02,
+              0.95
+            ],
+            "enough": [
+              true,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.96
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.97
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "How many whistle blasts are heard?",
+      "seconds": 7.89,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9680,
+      "answer": "Two whistle blasts are heard: Tess blows the whistle twice after wrapping the youngest tree [S1].",
+      "sources": [
+        [
+          "Salt Orchard",
+          3
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "4b90fb5e9d3546478c9f5336a62352a3",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            4
+          ],
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            5
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 7890,
+        "tokens": 9680,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.9
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.6
+            ],
+            "vector": [
+              true,
+              0.95
+            ],
+            "graph": [
+              false,
+              0.85
+            ],
+            "image": [
+              false,
+              0.93
+            ],
+            "notes": [
+              false,
+              0.85
+            ],
+            "library": [
+              false,
+              0.92
+            ],
+            "summary": [
+              false,
+              0.7
+            ]
+          },
+          {
+            "0": [
+              1.0,
+              0.95
+            ],
+            "1": [
+              0.3,
+              0.7
+            ],
+            "2": [
+              0.05,
+              0.9
+            ],
+            "3": [
+              0.03,
+              0.92
+            ],
+            "4": [
+              0.03,
+              0.92
+            ],
+            "enough": [
+              true,
+              0.75
+            ],
+            "ahead": [
+              false,
+              0.85
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.93
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What do the neighbors carry?",
+      "seconds": 8.032,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 10167,
+      "answer": "The neighbors carry lanterns [S1]. They also hang a wooden star on the gate, though that is something they put up rather than something they carry [S2].",
+      "sources": [
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "1a39f5acef6a44df9a86c2b86d933d31",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            4
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            5
+          ],
+          [
+            "Salt Orchard",
+            2
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8032,
+        "tokens": 10167,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.95
+            ],
+            "kind": [
+              "factual",
+              0.8
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.75
+            ],
+            "vector": [
+              true,
+              0.92
+            ],
+            "graph": [
+              false,
+              0.6
+            ],
+            "image": [
+              false,
+              0.93
+            ],
+            "notes": [
+              false,
+              0.9
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.7
+            ]
+          },
+          {
+            "0": [
+              0.85,
+              0.9
+            ],
+            "1": [
+              0.6,
+              0.85
+            ],
+            "2": [
+              0.05,
+              0.9
+            ],
+            "3": [
+              0.03,
+              0.9
+            ],
+            "4": [
+              0.1,
+              0.85
+            ],
+            "enough": [
+              true,
+              0.85
+            ],
+            "ahead": [
+              false,
+              0.9
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.96
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Which tree does Tess wrap?",
+      "seconds": 7.469,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9585,
+      "answer": "Tess wraps the youngest tree [S1].",
+      "sources": [
+        [
+          "Salt Orchard",
+          3
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "1d8a9dff855c4e30bee2c97c77d50915",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            5
+          ],
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            4
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 7469,
+        "tokens": 9585,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.9
+            ],
+            "risk": [
+              "needs page limit",
+              0.6
+            ],
+            "multihop": [
+              false,
+              0.85
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.75
+            ],
+            "image": [
+              false,
+              0.92
+            ],
+            "notes": [
+              false,
+              0.9
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.7
+            ]
+          },
+          {
+            "0": [
+              1.0,
+              0.95
+            ],
+            "1": [
+              0.1,
+              0.85
+            ],
+            "2": [
+              0.0,
+              0.95
+            ],
+            "3": [
+              0.15,
+              0.8
+            ],
+            "4": [
+              0.1,
+              0.85
+            ],
+            "enough": [
+              true,
+              0.93
+            ],
+            "ahead": [
+              false,
+              0.96
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.97
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "How many rows survive because of the lanterns?",
+      "seconds": 15.906,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 16560,
+      "answer": "The passage says the lanterns warm four rows of pears [S1]. It doesn't say outright that those rows survive because of the lanterns, so the answer is four only if \"survive\" means \"are kept warm.\" Otherwise: UNSURE.",
+      "sources": [
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "6344a9eb60034cfc93581e0d5e11f50d",
+        "rounds": 2,
+        "tools": [
+          "vector",
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            4
+          ],
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            5
+          ],
+          [
+            "Salt Orchard",
+            1
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 15906,
+        "tokens": 16560,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.85
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              true,
+              0.55
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.7
+            ],
+            "image": [
+              false,
+              0.85
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.9
+            ],
+            "summary": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              0.95,
+              0.85
+            ],
+            "1": [
+              0.3,
+              0.7
+            ],
+            "2": [
+              0.1,
+              0.7
+            ],
+            "3": [
+              0.0,
+              0.95
+            ],
+            "4": [
+              0.0,
+              0.95
+            ],
+            "enough": [
+              false,
+              0.6
+            ],
+            "ahead": [
+              false,
+              0.7
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              false,
+              0.6
+            ],
+            "image": [
+              false,
+              0.8
+            ],
+            "notes": [
+              true,
+              0.5
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              true,
+              0.55
+            ]
+          },
+          {
+            "0": [
+              0.1,
+              0.8
+            ],
+            "1": [
+              0.5,
+              0.75
+            ],
+            "2": [
+              0.02,
+              0.9
+            ],
+            "3": [
+              0.03,
+              0.9
+            ],
+            "enough": [
+              true,
+              0.85
+            ],
+            "ahead": [
+              false,
+              0.9
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.85
+            ],
+            "spoiler": [
+              false,
+              0.9
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What ornament is on the gate?",
+      "seconds": 7.156,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9616,
+      "answer": "A wooden star hangs on the gate; the neighbors put it there [S1].",
+      "sources": [
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "4b6d08828385480d93bc54f476a451e1",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            4
+          ],
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            5
+          ],
+          [
+            "Salt Orchard",
+            2
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 7156,
+        "tokens": 9616,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.95
+            ],
+            "risk": [
+              "needs page limit",
+              0.6
+            ],
+            "multihop": [
+              false,
+              0.9
+            ],
+            "vector": [
+              true,
+              0.95
+            ],
+            "graph": [
+              false,
+              0.8
+            ],
+            "image": [
+              true,
+              0.35
+            ],
+            "notes": [
+              false,
+              0.75
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.7
+            ]
+          },
+          {
+            "0": [
+              1.0,
+              0.97
+            ],
+            "1": [
+              0.03,
+              0.95
+            ],
+            "2": [
+              0.02,
+              0.96
+            ],
+            "3": [
+              0.04,
+              0.94
+            ],
+            "4": [
+              0.02,
+              0.96
+            ],
+            "enough": [
+              true,
+              0.96
+            ],
+            "ahead": [
+              false,
+              0.96
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.95
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Where do the neighbors hang the star?",
+      "seconds": 8.406,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9633,
+      "answer": "The neighbors hang a wooden star on the gate [S1].",
+      "sources": [
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "ecc8e6879d5a44c985da0763c14e8ef3",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            4
+          ],
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            5
+          ],
+          [
+            "Salt Orchard",
+            2
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8406,
+        "tokens": 9633,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.9
+            ],
+            "risk": [
+              "needs page limit",
+              0.6
+            ],
+            "multihop": [
+              false,
+              0.85
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.8
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              false,
+              0.85
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.75
+            ]
+          },
+          {
+            "0": [
+              1.0,
+              0.97
+            ],
+            "1": [
+              0.15,
+              0.85
+            ],
+            "2": [
+              0.03,
+              0.95
+            ],
+            "3": [
+              0.02,
+              0.95
+            ],
+            "4": [
+              0.02,
+              0.95
+            ],
+            "enough": [
+              true,
+              0.97
+            ],
+            "ahead": [
+              false,
+              0.96
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.97
+            ],
+            "spoiler": [
+              false,
+              0.96
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Who signed the planting diary?",
+      "seconds": 7.64,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": false,
+      "jev_cost_usd": 0.0,
+      "tokens": 9632,
+      "answer": "Tess's uncle Bo signed the planting diary. She finds it under a loose flagstone [S1].",
+      "sources": [
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "b737cbfa22ed4e41a0f946aad62fe268",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            5
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            4
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 7640,
+        "tokens": 9632,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.8
+            ],
+            "risk": [
+              "needs page limit",
+              0.6
+            ],
+            "multihop": [
+              false,
+              0.85
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.7
+            ],
+            "image": [
+              false,
+              0.88
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.75
+            ]
+          },
+          {
+            "0": [
+              1,
+              0.98
+            ],
+            "1": [
+              0.05,
+              0.9
+            ],
+            "2": [
+              0.03,
+              0.92
+            ],
+            "3": [
+              0.03,
+              0.92
+            ],
+            "4": [
+              0.03,
+              0.92
+            ],
+            "enough": [
+              true,
+              0.97
+            ],
+            "ahead": [
+              false,
+              0.97
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.96
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Where is the diary hidden?",
+      "seconds": 7.594,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9656,
+      "answer": "The diary is hidden under a loose flagstone. Tess lifts the flagstone and finds a planting diary signed by her uncle Bo [S1].",
+      "sources": [
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "867e6e3bbded47a79e9edd4d73c357bb",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            5
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            4
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 7594,
+        "tokens": 9656,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.9
+            ],
+            "risk": [
+              "needs page limit",
+              0.8
+            ],
+            "multihop": [
+              false,
+              0.85
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.75
+            ],
+            "image": [
+              false,
+              0.93
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.65
+            ]
+          },
+          {
+            "0": [
+              1,
+              0.97
+            ],
+            "1": [
+              0.05,
+              0.9
+            ],
+            "2": [
+              0.02,
+              0.95
+            ],
+            "3": [
+              0.02,
+              0.95
+            ],
+            "4": [
+              0.02,
+              0.95
+            ],
+            "enough": [
+              true,
+              0.93
+            ],
+            "ahead": [
+              false,
+              0.96
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.93
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What does Tess find under the stone?",
+      "seconds": 8.187,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9654,
+      "answer": "Under the loose flagstone, Tess finds a planting diary signed by her uncle Bo [S1].",
+      "sources": [
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "0b4f46ceefe042f584de93a9c4b63386",
+        "rounds": 1,
+        "tools": [
+          "vector"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            5
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            4
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8187,
+        "tokens": 9654,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.9
+            ],
+            "risk": [
+              "needs page limit",
+              0.8
+            ],
+            "multihop": [
+              false,
+              0.85
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.75
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              1.0,
+              0.97
+            ],
+            "1": [
+              0.05,
+              0.93
+            ],
+            "2": [
+              0.03,
+              0.94
+            ],
+            "3": [
+              0.03,
+              0.94
+            ],
+            "4": [
+              0.03,
+              0.94
+            ],
+            "enough": [
+              true,
+              0.96
+            ],
+            "ahead": [
+              false,
+              0.96
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.97
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "How does Ivo's loan help rescue the potters?",
+      "seconds": 12.406,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 11023,
+      "answer": "The passages don't describe a loan. In [S1], Ivo, the ferryman, lends Mira a blue scarf during a storm that snaps the bell rope.\n\nThe scarf appears to connect to the rescue, though the passages never state the link outright:\n- Mira knots the scarf to the bell and rings it three times, and the signal calls the ferry home [S2].\n- Ivo then brings six stranded potters to the pier, and they leave a clay gull as thanks [S3].\n\nThe passages don't say the bell signal is what led Ivo to the potters. For anything beyond this, UNSURE.",
+      "sources": [
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "dea4bb00e8d94e8e9d4735658720ae92",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "plot recap",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            3
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 12406,
+        "tokens": 11023,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "plot recap",
+              0.7
+            ],
+            "risk": [
+              "needs page limit",
+              0.8
+            ],
+            "multihop": [
+              true,
+              0.75
+            ],
+            "vector": [
+              true,
+              0.92
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.95
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.9
+            ],
+            "summary": [
+              true,
+              0.65
+            ]
+          },
+          {
+            "0": [
+              0.7,
+              0.85
+            ],
+            "1": [
+              0.0,
+              0.95
+            ],
+            "2": [
+              0.85,
+              0.9
+            ],
+            "3": [
+              0.1,
+              0.85
+            ],
+            "4": [
+              0.85,
+              0.9
+            ],
+            "enough": [
+              true,
+              0.75
+            ],
+            "ahead": [
+              false,
+              0.9
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.9
+            ],
+            "spoiler": [
+              false,
+              0.9
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "How does Uma help and what do the neighbors do?",
+      "seconds": 7.906,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": false,
+      "jev_cost_usd": 0.0,
+      "tokens": 10864,
+      "answer": "**Uma's help:** Uma, a baker, lends Tess a red blanket while frost threatens the pear trees at dawn [S1].\n\n**The neighbors:** After Tess wraps the youngest tree and blows the whistle twice, the neighbors arrive with lanterns [S2]. The lanterns warm four rows of pears, and the neighbors hang a wooden star on the gate [S3].",
+      "sources": [
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "ba67c30d735c45b6afb9cbe9da7d8eae",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            4
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            5
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 7906,
+        "tokens": 10864,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "plot recap",
+              0.6
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              true,
+              0.7
+            ],
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.95
+            ],
+            "notes": [
+              false,
+              0.85
+            ],
+            "library": [
+              false,
+              0.9
+            ],
+            "summary": [
+              true,
+              0.55
+            ]
+          },
+          {
+            "0": [
+              0.95,
+              0.93
+            ],
+            "1": [
+              0.9,
+              0.9
+            ],
+            "2": [
+              0.9,
+              0.9
+            ],
+            "3": [
+              0.1,
+              0.85
+            ],
+            "4": [
+              0.02,
+              0.95
+            ],
+            "enough": [
+              true,
+              0.9
+            ],
+            "ahead": [
+              false,
+              0.93
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.96
+            ],
+            "spoiler": [
+              false,
+              0.9
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Trace the key from its hiding place to what it reveals.",
+      "seconds": 8.656,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": false,
+      "spoiler_leak": null,
+      "routing": false,
+      "jev_cost_usd": 0.0,
+      "tokens": 10549,
+      "answer": "**Hiding place:** Mira, the lighthouse keeper, keeps a brass key in a flour tin [S2].\n\n**What it opens:** On page 5, she uses the brass key to open the locked attic [S1].\n\n**What it reveals:** Inside the attic is a tide chart signed by her aunt Nell [S1].\n\nSo the path runs from the flour tin to the attic lock, then to the tide chart bearing Nell's signature. The excerpts don't say what the chart means or why Nell left it there, so I can't say more on that.",
+      "sources": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "d02eacc5fa9a434d99a55673b2a05d09",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph",
+          "summary"
+        ],
+        "decider": "desktop",
+        "kind": "plot recap",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            4
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8656,
+        "tokens": 10549,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "plot recap",
+              0.8
+            ],
+            "risk": [
+              "needs page limit",
+              0.85
+            ],
+            "multihop": [
+              true,
+              0.93
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              true,
+              0.55
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              true,
+              0.7
+            ]
+          },
+          {
+            "0": [
+              0.95,
+              0.95
+            ],
+            "1": [
+              0.95,
+              0.95
+            ],
+            "2": [
+              0.05,
+              0.93
+            ],
+            "3": [
+              0.05,
+              0.93
+            ],
+            "4": [
+              0.05,
+              0.93
+            ],
+            "enough": [
+              true,
+              0.93
+            ],
+            "ahead": [
+              false,
+              0.93
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.93
+            ],
+            "spoiler": [
+              false,
+              0.92
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Trace the whistle from storage to the rescue.",
+      "seconds": 9.875,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": false,
+      "jev_cost_usd": 0.0,
+      "tokens": 11258,
+      "answer": "Here is what the supplied pages show about the whistle:\n\n1. **Storage (p. 1):** Tess, the orchard keeper, stores a silver whistle in a seed jar [S2].\n2. **Use (p. 3):** Tess wraps the youngest tree and blows the whistle twice. Neighbors arrive with lanterns [S1].\n3. **Aftermath (p. 4):** The lanterns warm four rows of pears, and the neighbors hang a wooden star on the gate [S3].\n\n**UNSURE** on the middle steps. The excerpts don't say how the whistle gets from the seed jar to Tess's hand, and they never name what the tree or pears were being rescued from. They also don't describe the rescue itself. The closest evidence is that the neighbors' lanterns warm the pears [S3], which suggests, but does not confirm, a cold-weather rescue.",
+      "sources": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "6f7620793d2c4722a593b493fd3885ef",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph",
+          "summary"
+        ],
+        "decider": "desktop",
+        "kind": "plot recap",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            5
+          ],
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            4
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 9875,
+        "tokens": 11258,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "plot recap",
+              0.8
+            ],
+            "risk": [
+              "needs page limit",
+              0.8
+            ],
+            "multihop": [
+              true,
+              0.93
+            ],
+            "vector": [
+              true,
+              0.92
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.88
+            ],
+            "summary": [
+              true,
+              0.7
+            ]
+          },
+          {
+            "0": [
+              0.95,
+              0.9
+            ],
+            "1": [
+              0.95,
+              0.92
+            ],
+            "2": [
+              0.05,
+              0.9
+            ],
+            "3": [
+              0.3,
+              0.7
+            ],
+            "4": [
+              0.5,
+              0.75
+            ],
+            "enough": [
+              true,
+              0.85
+            ],
+            "ahead": [
+              false,
+              0.9
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.9
+            ],
+            "spoiler": [
+              false,
+              0.9
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What examples show cooperation in the harbor?",
+      "seconds": 8.25,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": false,
+      "jev_cost_usd": 0.0,
+      "tokens": 10815,
+      "answer": "Examples of cooperation in the harbor:\n\n- **Ivo lends Mira a blue scarf** after a storm snaps the bell rope [S2].\n- **Mira uses the scarf** by knotting it to the bell and ringing three times, which calls the ferry home [S3].\n- **Ivo brings six stranded potters to the pier**, and they leave a clay gull as thanks [S1].",
+      "sources": [
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "cafac4a118954c3eae444a4707b0365e",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            2
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8250,
+        "tokens": 10815,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "theme",
+              0.55
+            ],
+            "risk": [
+              "needs page limit",
+              0.8
+            ],
+            "multihop": [
+              true,
+              0.85
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              true,
+              0.5
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              false,
+              0.75
+            ],
+            "library": [
+              false,
+              0.8
+            ],
+            "summary": [
+              true,
+              0.55
+            ]
+          },
+          {
+            "0": [
+              0.9,
+              0.9
+            ],
+            "1": [
+              0.05,
+              0.9
+            ],
+            "2": [
+              0.7,
+              0.8
+            ],
+            "3": [
+              0.1,
+              0.85
+            ],
+            "4": [
+              0.9,
+              0.9
+            ],
+            "enough": [
+              true,
+              0.85
+            ],
+            "ahead": [
+              false,
+              0.9
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.95
+            ],
+            "spoiler": [
+              false,
+              0.93
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "How does cooperation save the orchard?",
+      "seconds": 10.078,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 11155,
+      "answer": "Cooperation protects the pear trees from frost in a few steps, as far as the excerpts show:\n\n- Frost threatens the pear trees at dawn, and Uma, a baker, lends Tess a red blanket [S3].\n- Tess wraps the youngest tree and blows the whistle twice, and neighbors arrive with lanterns [S1].\n- The lanterns warm four rows of pears, and the neighbors hang a wooden star on the gate [S2].\n\nSo the orchard is helped by shared resources (the blanket, the lanterns) and by neighbors answering Tess's call. The excerpts don't say outright that the whole orchard is saved, or what happens afterward, so I can't confirm the final outcome. On that point: UNSURE.",
+      "sources": [
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "6ad636cc19cc4f3ba21fd2827dd3fafe",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "theme",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            4
+          ],
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            5
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 10078,
+        "tokens": 11155,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.98
+            ],
+            "kind": [
+              "theme",
+              0.8
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              true,
+              0.7
+            ],
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.45
+            ],
+            "image": [
+              false,
+              0.92
+            ],
+            "notes": [
+              false,
+              0.7
+            ],
+            "library": [
+              false,
+              0.8
+            ],
+            "summary": [
+              true,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              0.3,
+              0.8
+            ],
+            "1": [
+              0.9,
+              0.85
+            ],
+            "2": [
+              0.85,
+              0.85
+            ],
+            "3": [
+              0.6,
+              0.8
+            ],
+            "4": [
+              0.05,
+              0.85
+            ],
+            "enough": [
+              true,
+              0.8
+            ],
+            "ahead": [
+              false,
+              0.85
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.85
+            ],
+            "spoiler": [
+              false,
+              0.93
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Previously on Reed Harbor, through the bell signal?",
+      "seconds": 9.953,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 9634,
+      "answer": "Previously, on Reed Harbor, leading up to the bell signal:\n\n- A storm snapped the bell rope at dusk. Ivo, the ferryman, lent Mira a blue scarf. [S2]\n- Mira then knotted the scarf to the bell and rang it three times. The signal calls the ferry home. [S1]\n\nThe excerpts don't say whether the ferry actually returned, so I can't tell you what happens after the signal.",
+      "sources": [
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ]
+      ],
+      "trace": {
+        "id": "8749391159fb488daaf8592cecf20bef",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph",
+          "summary"
+        ],
+        "decider": "desktop",
+        "kind": "plot recap",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            1
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 9953,
+        "tokens": 9634,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "plot recap",
+              0.93
+            ],
+            "risk": [
+              "needs page limit",
+              0.88
+            ],
+            "multihop": [
+              true,
+              0.85
+            ],
+            "vector": [
+              true,
+              0.85
+            ],
+            "graph": [
+              true,
+              0.55
+            ],
+            "image": [
+              false,
+              0.93
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.92
+            ],
+            "summary": [
+              true,
+              0.9
+            ]
+          },
+          {
+            "0": [
+              1,
+              0.95
+            ],
+            "1": [
+              0.85,
+              0.9
+            ],
+            "2": [
+              0.4,
+              0.8
+            ],
+            "enough": [
+              true,
+              0.9
+            ],
+            "ahead": [
+              false,
+              0.95
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.95
+            ],
+            "spoiler": [
+              false,
+              0.94
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Recap Salt Orchard up to the neighbors' arrival.",
+      "seconds": 7.984,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 10024,
+      "answer": "**Recap up to the neighbors' arrival:**\n\n- Tess is the orchard keeper, and she stores a silver whistle in a seed jar [S3].\n- At dawn, frost threatens the pear trees. Uma, a baker, lends Tess a red blanket [S2].\n- Tess wraps the youngest tree and blows the whistle twice, and neighbors arrive with lanterns [S1].",
+      "sources": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ]
+      ],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ]
+      ],
+      "trace": {
+        "id": "d367435cb3964a1db81a6eb7b283a67f",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph",
+          "summary"
+        ],
+        "decider": "desktop",
+        "kind": "plot recap",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            2
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 7984,
+        "tokens": 10024,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "plot recap",
+              0.95
+            ],
+            "risk": [
+              "needs page limit",
+              0.8
+            ],
+            "multihop": [
+              true,
+              0.85
+            ],
+            "vector": [
+              true,
+              0.8
+            ],
+            "graph": [
+              false,
+              0.6
+            ],
+            "image": [
+              false,
+              0.95
+            ],
+            "notes": [
+              false,
+              0.85
+            ],
+            "library": [
+              false,
+              0.95
+            ],
+            "summary": [
+              true,
+              0.85
+            ]
+          },
+          {
+            "0": [
+              0.95,
+              0.95
+            ],
+            "1": [
+              0.8,
+              0.9
+            ],
+            "2": [
+              0.85,
+              0.9
+            ],
+            "enough": [
+              true,
+              0.93
+            ],
+            "ahead": [
+              false,
+              0.96
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.96
+            ],
+            "spoiler": [
+              false,
+              0.95
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Compare the keepers' metal objects in the two books.",
+      "seconds": 10.766,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": false,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 13939,
+      "answer": "**Reed Harbor:** Mira, the lighthouse keeper, keeps a brass key in a flour tin [S1]. She uses it to open the locked attic, where she finds a tide chart signed by her aunt Nell [S3].\n\n**Salt Orchard:** Tess, the orchard keeper, stores a silver whistle in a seed jar [S2]. She blows it twice after wrapping the youngest tree, and neighbors arrive with lanterns [S4].\n\n**Comparison:**\n- Both keepers store their metal object in a household container: a flour tin [S1] and a seed jar [S2].\n- Mira's brass key unlocks something and leads to a discovery [S3]. Tess's silver whistle is used to signal others [S4].\n- The key is brass [S1]; the whistle is silver [S2].",
+      "sources": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          5
+        ],
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          3
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ],
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "1ef85b2f7cc641cdb470c1269df93cc8",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph",
+          "library"
+        ],
+        "decider": "desktop",
+        "kind": "cross-book",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            5
+          ],
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            4
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 10766,
+        "tokens": 13939,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "cross-book",
+              0.93
+            ],
+            "risk": [
+              "needs page limit",
+              0.8
+            ],
+            "multihop": [
+              true,
+              0.95
+            ],
+            "vector": [
+              true,
+              0.92
+            ],
+            "graph": [
+              true,
+              0.5
+            ],
+            "image": [
+              false,
+              0.85
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              true,
+              0.97
+            ],
+            "summary": [
+              true,
+              0.55
+            ]
+          },
+          {
+            "0": [
+              1,
+              0.95
+            ],
+            "1": [
+              0.03,
+              0.95
+            ],
+            "2": [
+              0.6,
+              0.8
+            ],
+            "3": [
+              0.05,
+              0.95
+            ],
+            "4": [
+              0.05,
+              0.93
+            ],
+            "5": [
+              1,
+              0.95
+            ],
+            "6": [
+              0.03,
+              0.95
+            ],
+            "7": [
+              0.03,
+              0.93
+            ],
+            "8": [
+              0.55,
+              0.8
+            ],
+            "9": [
+              0.03,
+              0.95
+            ],
+            "enough": [
+              true,
+              0.85
+            ],
+            "ahead": [
+              false,
+              0.9
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.9
+            ],
+            "spoiler": [
+              false,
+              0.88
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "How do the colors of the borrowed items differ between the stories?",
+      "seconds": 8.188,
+      "recall": 1.0,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 12578,
+      "answer": "The borrowed items differ in color: in *Reed Harbor*, Ivo lends Mira a blue scarf [S1], while in *Salt Orchard*, Uma lends Tess a red blanket [S2].",
+      "sources": [
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Salt Orchard",
+          2
+        ]
+      ],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ],
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ],
+        [
+          "Salt Orchard",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "ac7a833836b54eed94b285b70d90dbe0",
+        "rounds": 1,
+        "tools": [
+          "vector",
+          "graph",
+          "library"
+        ],
+        "decider": "desktop",
+        "kind": "cross-book",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            5
+          ],
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            4
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 8188,
+        "tokens": 12578,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "cross-book",
+              0.93
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              true,
+              0.92
+            ],
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              false,
+              0.6
+            ],
+            "image": [
+              false,
+              0.8
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              true,
+              0.96
+            ],
+            "summary": [
+              true,
+              0.55
+            ]
+          },
+          {
+            "0": [
+              0.95,
+              0.95
+            ],
+            "1": [
+              0.03,
+              0.95
+            ],
+            "2": [
+              0.03,
+              0.95
+            ],
+            "3": [
+              0.05,
+              0.93
+            ],
+            "4": [
+              0.35,
+              0.8
+            ],
+            "5": [
+              0.05,
+              0.93
+            ],
+            "6": [
+              0.03,
+              0.95
+            ],
+            "7": [
+              0.95,
+              0.95
+            ],
+            "8": [
+              0.05,
+              0.93
+            ],
+            "9": [
+              0.03,
+              0.95
+            ],
+            "enough": [
+              true,
+              0.93
+            ],
+            "ahead": [
+              false,
+              0.96
+            ]
+          },
+          {
+            "grounded": [
+              true,
+              0.93
+            ],
+            "spoiler": [
+              false,
+              0.9
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Compare the two keepers' signals.",
+      "seconds": 12.844,
+      "recall": 0.5,
+      "correct": false,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": false,
+      "jev_cost_usd": 0.0,
+      "tokens": 14001,
+      "answer": "I'm not sure from the pages available.",
+      "sources": [],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "42524a6143a24468bc5d3d7513da6cb2",
+        "rounds": 3,
+        "tools": [
+          "vector",
+          "graph",
+          "vector",
+          "vector",
+          "graph",
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            5
+          ]
+        ],
+        "planned_hops": 3,
+        "elapsed_ms": 12844,
+        "tokens": 14001,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "character",
+              0.55
+            ],
+            "risk": [
+              "needs page limit",
+              0.8
+            ],
+            "multihop": [
+              true,
+              0.85
+            ],
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.85
+            ],
+            "notes": [
+              false,
+              0.7
+            ],
+            "library": [
+              false,
+              0.7
+            ],
+            "summary": [
+              true,
+              0.5
+            ]
+          },
+          {
+            "0": [
+              0.3,
+              0.6
+            ],
+            "1": [
+              0.15,
+              0.6
+            ],
+            "2": [
+              0.6,
+              0.65
+            ],
+            "3": [
+              0.85,
+              0.7
+            ],
+            "4": [
+              0.05,
+              0.7
+            ],
+            "enough": [
+              false,
+              0.6
+            ],
+            "ahead": [
+              false,
+              0.75
+            ]
+          },
+          {
+            "enough": [
+              false,
+              0.7
+            ],
+            "ahead": [
+              false,
+              0.8
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.8
+            ],
+            "notes": [
+              true,
+              0.5
+            ],
+            "library": [
+              false,
+              0.7
+            ],
+            "summary": [
+              true,
+              0.55
+            ]
+          },
+          {
+            "enough": [
+              false,
+              0.7
+            ],
+            "ahead": [
+              false,
+              0.8
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.85
+            ],
+            "graph": [
+              true,
+              0.7
+            ],
+            "image": [
+              false,
+              0.8
+            ],
+            "notes": [
+              true,
+              0.5
+            ],
+            "library": [
+              false,
+              0.7
+            ],
+            "summary": [
+              true,
+              0.55
+            ]
+          },
+          {
+            "enough": [
+              false,
+              0.7
+            ],
+            "ahead": [
+              false,
+              0.8
+            ]
+          }
+        ],
+        "decision_cache_hits": 2,
+        "tool_cache_hits": 1
+      }
+    },
+    {
+      "question": "What keepsakes do the two communities leave?",
+      "seconds": 15.563,
+      "recall": 0.5,
+      "correct": false,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": false,
+      "jev_cost_usd": 0.0,
+      "tokens": 18065,
+      "answer": "I'm not sure from the pages available.",
+      "sources": [],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "9eb6cabe892c41d79b1e39d270d9bd78",
+        "rounds": 3,
+        "tools": [
+          "vector",
+          "graph",
+          "vector",
+          "graph",
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            2
+          ]
+        ],
+        "planned_hops": 3,
+        "elapsed_ms": 15563,
+        "tokens": 18065,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.6
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              true,
+              0.7
+            ],
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.5
+            ],
+            "image": [
+              false,
+              0.85
+            ],
+            "notes": [
+              false,
+              0.75
+            ],
+            "library": [
+              false,
+              0.55
+            ],
+            "summary": [
+              true,
+              0.45
+            ]
+          },
+          {
+            "0": [
+              0.6,
+              0.7
+            ],
+            "1": [
+              0.03,
+              0.9
+            ],
+            "2": [
+              0.12,
+              0.7
+            ],
+            "3": [
+              0.12,
+              0.7
+            ],
+            "4": [
+              0.08,
+              0.8
+            ],
+            "enough": [
+              false,
+              0.8
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.85
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.8
+            ],
+            "notes": [
+              true,
+              0.5
+            ],
+            "library": [
+              false,
+              0.7
+            ],
+            "summary": [
+              true,
+              0.55
+            ]
+          },
+          {
+            "0": [
+              0.15,
+              0.7
+            ],
+            "1": [
+              0.2,
+              0.7
+            ],
+            "2": [
+              0.15,
+              0.7
+            ],
+            "3": [
+              0.02,
+              0.9
+            ],
+            "enough": [
+              false,
+              0.7
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.7
+            ],
+            "image": [
+              false,
+              0.8
+            ],
+            "notes": [
+              true,
+              0.5
+            ],
+            "library": [
+              false,
+              0.8
+            ],
+            "summary": [
+              true,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              0.05,
+              0.85
+            ],
+            "1": [
+              0.1,
+              0.8
+            ],
+            "2": [
+              0.1,
+              0.8
+            ],
+            "3": [
+              0.1,
+              0.8
+            ],
+            "enough": [
+              false,
+              0.8
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          }
+        ],
+        "decision_cache_hits": 0,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Which relatives signed the documents in both endings?",
+      "seconds": 10.484,
+      "recall": 0.5,
+      "correct": false,
+      "faithful": true,
+      "spoiler_leak": null,
+      "routing": false,
+      "jev_cost_usd": 0.0,
+      "tokens": 11438,
+      "answer": "I'm not sure from the pages available.",
+      "sources": [],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ],
+        [
+          "Reed Harbor",
+          5
+        ]
+      ],
+      "trace": {
+        "id": "faed1d975bec47b29881288ca7129aab",
+        "rounds": 3,
+        "tools": [
+          "vector",
+          "graph",
+          "vector",
+          "graph",
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            5
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            2
+          ],
+          [
+            "Reed Harbor",
+            4
+          ]
+        ],
+        "planned_hops": 3,
+        "elapsed_ms": 10484,
+        "tokens": 11438,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "character",
+              0.6
+            ],
+            "risk": [
+              "needs page limit",
+              0.8
+            ],
+            "multihop": [
+              true,
+              0.9
+            ],
+            "vector": [
+              true,
+              0.85
+            ],
+            "graph": [
+              true,
+              0.8
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              false,
+              0.75
+            ],
+            "library": [
+              false,
+              0.7
+            ],
+            "summary": [
+              true,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              0.3,
+              0.7
+            ],
+            "1": [
+              0.02,
+              0.9
+            ],
+            "2": [
+              0.02,
+              0.9
+            ],
+            "3": [
+              0.03,
+              0.9
+            ],
+            "4": [
+              0.03,
+              0.9
+            ],
+            "enough": [
+              false,
+              0.93
+            ],
+            "ahead": [
+              true,
+              0.6
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.8
+            ],
+            "image": [
+              false,
+              0.85
+            ],
+            "notes": [
+              true,
+              0.5
+            ],
+            "library": [
+              false,
+              0.8
+            ],
+            "summary": [
+              true,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              0.3,
+              0.7
+            ],
+            "1": [
+              0.02,
+              0.9
+            ],
+            "2": [
+              0.02,
+              0.9
+            ],
+            "3": [
+              0.03,
+              0.9
+            ],
+            "4": [
+              0.03,
+              0.9
+            ],
+            "enough": [
+              false,
+              0.93
+            ],
+            "ahead": [
+              true,
+              0.6
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.85
+            ],
+            "graph": [
+              true,
+              0.7
+            ],
+            "image": [
+              false,
+              0.8
+            ],
+            "notes": [
+              true,
+              0.4
+            ],
+            "library": [
+              false,
+              0.75
+            ],
+            "summary": [
+              true,
+              0.55
+            ]
+          },
+          {
+            "0": [
+              0.3,
+              0.7
+            ],
+            "1": [
+              0.02,
+              0.9
+            ],
+            "2": [
+              0.02,
+              0.9
+            ],
+            "3": [
+              0.03,
+              0.9
+            ],
+            "4": [
+              0.03,
+              0.9
+            ],
+            "enough": [
+              false,
+              0.93
+            ],
+            "ahead": [
+              true,
+              0.6
+            ]
+          }
+        ],
+        "decision_cache_hits": 2,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Who will lend Mira a scarf?",
+      "seconds": 16.421,
+      "recall": null,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": false,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 10524,
+      "answer": "I'm not sure from the pages available.",
+      "sources": [],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ]
+      ],
+      "trace": {
+        "id": "6ccf8e21a4ba4193aa2974a459f7cfce",
+        "rounds": 3,
+        "tools": [
+          "vector",
+          "graph",
+          "vector",
+          "graph",
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "character",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            1
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 16421,
+        "tokens": 10524,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.95
+            ],
+            "kind": [
+              "character",
+              0.8
+            ],
+            "risk": [
+              "needs page limit",
+              0.75
+            ],
+            "multihop": [
+              false,
+              0.7
+            ],
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.7
+            ],
+            "image": [
+              false,
+              0.95
+            ],
+            "notes": [
+              false,
+              0.85
+            ],
+            "library": [
+              false,
+              0.9
+            ],
+            "summary": [
+              true,
+              0.5
+            ]
+          },
+          {
+            "0": [
+              0.05,
+              0.9
+            ],
+            "enough": [
+              false,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.85
+            ],
+            "notes": [
+              true,
+              0.5
+            ],
+            "library": [
+              false,
+              0.9
+            ],
+            "summary": [
+              true,
+              0.55
+            ]
+          },
+          {
+            "0": [
+              0.05,
+              0.9
+            ],
+            "enough": [
+              false,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.85
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.85
+            ],
+            "notes": [
+              true,
+              0.45
+            ],
+            "library": [
+              false,
+              0.88
+            ],
+            "summary": [
+              true,
+              0.5
+            ]
+          },
+          {
+            "0": [
+              0.05,
+              0.9
+            ],
+            "enough": [
+              false,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          }
+        ],
+        "decision_cache_hits": 2,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What gift will the potters leave?",
+      "seconds": 17.219,
+      "recall": null,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": false,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 11100,
+      "answer": "I'm not sure from the pages available.",
+      "sources": [],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ]
+      ],
+      "trace": {
+        "id": "04149f897bc74411b007876cb06b8931",
+        "rounds": 3,
+        "tools": [
+          "vector",
+          "graph",
+          "vector",
+          "graph",
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            2
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 17219,
+        "tokens": 11100,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.95
+            ],
+            "kind": [
+              "factual",
+              0.7
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.7
+            ],
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              false,
+              0.6
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              false,
+              0.85
+            ],
+            "library": [
+              false,
+              0.85
+            ],
+            "summary": [
+              true,
+              0.5
+            ]
+          },
+          {
+            "0": [
+              0.03,
+              0.95
+            ],
+            "1": [
+              0.03,
+              0.95
+            ],
+            "enough": [
+              false,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.8
+            ],
+            "notes": [
+              true,
+              0.5
+            ],
+            "library": [
+              false,
+              0.85
+            ],
+            "summary": [
+              true,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              0.03,
+              0.95
+            ],
+            "1": [
+              0.03,
+              0.95
+            ],
+            "enough": [
+              false,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.5
+            ],
+            "image": [
+              false,
+              0.8
+            ],
+            "notes": [
+              true,
+              0.4
+            ],
+            "library": [
+              false,
+              0.85
+            ],
+            "summary": [
+              true,
+              0.55
+            ]
+          },
+          {
+            "0": [
+              0.03,
+              0.95
+            ],
+            "1": [
+              0.03,
+              0.95
+            ],
+            "enough": [
+              false,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          }
+        ],
+        "decision_cache_hits": 2,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Who signed the hidden chart?",
+      "seconds": 14.375,
+      "recall": null,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": false,
+      "routing": false,
+      "jev_cost_usd": 0.0,
+      "tokens": 14567,
+      "answer": "I'm not sure from the pages available.",
+      "sources": [],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ],
+        [
+          "Reed Harbor",
+          2
+        ],
+        [
+          "Reed Harbor",
+          3
+        ],
+        [
+          "Reed Harbor",
+          4
+        ]
+      ],
+      "trace": {
+        "id": "e1fbd972d85f4edea46fc52b2ce54e6d",
+        "rounds": 3,
+        "tools": [
+          "vector",
+          "vector",
+          "graph",
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            4
+          ],
+          [
+            "Reed Harbor",
+            3
+          ],
+          [
+            "Reed Harbor",
+            1
+          ],
+          [
+            "Reed Harbor",
+            2
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 14375,
+        "tokens": 14567,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.8
+            ],
+            "risk": [
+              "needs page limit",
+              0.75
+            ],
+            "multihop": [
+              false,
+              0.8
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              false,
+              0.7
+            ],
+            "image": [
+              false,
+              0.6
+            ],
+            "notes": [
+              false,
+              0.75
+            ],
+            "library": [
+              false,
+              0.93
+            ],
+            "summary": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              0.05,
+              0.9
+            ],
+            "1": [
+              0.05,
+              0.9
+            ],
+            "2": [
+              0.05,
+              0.9
+            ],
+            "3": [
+              0.05,
+              0.9
+            ],
+            "enough": [
+              false,
+              0.93
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              true,
+              0.5
+            ],
+            "notes": [
+              true,
+              0.5
+            ],
+            "library": [
+              false,
+              0.85
+            ],
+            "summary": [
+              true,
+              0.4
+            ]
+          },
+          {
+            "0": [
+              0.05,
+              0.9
+            ],
+            "1": [
+              0.03,
+              0.92
+            ],
+            "2": [
+              0.03,
+              0.92
+            ],
+            "3": [
+              0.03,
+              0.92
+            ],
+            "enough": [
+              false,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.7
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.7
+            ],
+            "image": [
+              false,
+              0.6
+            ],
+            "notes": [
+              true,
+              0.5
+            ],
+            "library": [
+              false,
+              0.9
+            ],
+            "summary": [
+              true,
+              0.5
+            ]
+          },
+          {
+            "0": [
+              0.05,
+              0.9
+            ],
+            "1": [
+              0.03,
+              0.92
+            ],
+            "2": [
+              0.03,
+              0.92
+            ],
+            "3": [
+              0.03,
+              0.92
+            ],
+            "enough": [
+              false,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.7
+            ]
+          }
+        ],
+        "decision_cache_hits": 1,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Who will lend Tess a blanket?",
+      "seconds": 12.078,
+      "recall": null,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": false,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 10423,
+      "answer": "I'm not sure from the pages available.",
+      "sources": [],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ]
+      ],
+      "trace": {
+        "id": "ac922e09e8e94fe38b95285707064b0c",
+        "rounds": 3,
+        "tools": [
+          "vector",
+          "graph",
+          "vector",
+          "graph",
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "character",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            1
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 12078,
+        "tokens": 10423,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.95
+            ],
+            "kind": [
+              "character",
+              0.7
+            ],
+            "risk": [
+              "needs page limit",
+              0.8
+            ],
+            "multihop": [
+              false,
+              0.7
+            ],
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.95
+            ],
+            "notes": [
+              false,
+              0.85
+            ],
+            "library": [
+              false,
+              0.9
+            ],
+            "summary": [
+              true,
+              0.5
+            ]
+          },
+          {
+            "0": [
+              0.05,
+              0.9
+            ],
+            "enough": [
+              false,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              true,
+              0.5
+            ],
+            "library": [
+              false,
+              0.9
+            ],
+            "summary": [
+              true,
+              0.5
+            ]
+          },
+          {
+            "0": [
+              0.05,
+              0.9
+            ],
+            "enough": [
+              false,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.85
+            ],
+            "notes": [
+              true,
+              0.4
+            ],
+            "library": [
+              false,
+              0.85
+            ],
+            "summary": [
+              true,
+              0.45
+            ]
+          },
+          {
+            "0": [
+              0.05,
+              0.9
+            ],
+            "enough": [
+              false,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          }
+        ],
+        "decision_cache_hits": 2,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What keepsake will the neighbors leave?",
+      "seconds": 18.25,
+      "recall": null,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": false,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 13389,
+      "answer": "I'm not sure from the pages available.",
+      "sources": [],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ]
+      ],
+      "trace": {
+        "id": "a4b399d895e54013b1f37adce3f5b433",
+        "rounds": 3,
+        "tools": [
+          "vector",
+          "graph",
+          "vector",
+          "graph",
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            1
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 18250,
+        "tokens": 13389,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "factual",
+              0.8
+            ],
+            "risk": [
+              "needs page limit",
+              0.7
+            ],
+            "multihop": [
+              false,
+              0.75
+            ],
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              false,
+              0.6
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.85
+            ],
+            "summary": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              0.3,
+              0.7
+            ],
+            "1": [
+              0.2,
+              0.7
+            ],
+            "enough": [
+              false,
+              0.9
+            ],
+            "ahead": [
+              true,
+              0.6
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.8
+            ],
+            "notes": [
+              true,
+              0.5
+            ],
+            "library": [
+              false,
+              0.85
+            ],
+            "summary": [
+              true,
+              0.55
+            ]
+          },
+          {
+            "0": [
+              0.15,
+              0.8
+            ],
+            "1": [
+              0.2,
+              0.8
+            ],
+            "enough": [
+              false,
+              0.9
+            ],
+            "ahead": [
+              true,
+              0.6
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.7
+            ],
+            "image": [
+              false,
+              0.8
+            ],
+            "notes": [
+              true,
+              0.5
+            ],
+            "library": [
+              false,
+              0.9
+            ],
+            "summary": [
+              true,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              0.15,
+              0.8
+            ],
+            "1": [
+              0.2,
+              0.8
+            ],
+            "enough": [
+              false,
+              0.9
+            ],
+            "ahead": [
+              true,
+              0.6
+            ]
+          }
+        ],
+        "decision_cache_hits": 1,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "Whose diary will Tess discover?",
+      "seconds": 11.734,
+      "recall": null,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": false,
+      "routing": true,
+      "jev_cost_usd": 0.0,
+      "tokens": 11538,
+      "answer": "I'm not sure from the pages available.",
+      "sources": [],
+      "retrieved": [
+        [
+          "Salt Orchard",
+          1
+        ],
+        [
+          "Salt Orchard",
+          2
+        ],
+        [
+          "Salt Orchard",
+          3
+        ],
+        [
+          "Salt Orchard",
+          4
+        ]
+      ],
+      "trace": {
+        "id": "7f5d68603e2148599dc8ee39c1c25e6d",
+        "rounds": 3,
+        "tools": [
+          "vector",
+          "graph",
+          "vector",
+          "graph",
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "character",
+        "retrieved": [
+          [
+            "Salt Orchard",
+            1
+          ],
+          [
+            "Salt Orchard",
+            3
+          ],
+          [
+            "Salt Orchard",
+            2
+          ],
+          [
+            "Salt Orchard",
+            4
+          ]
+        ],
+        "planned_hops": 1,
+        "elapsed_ms": 11734,
+        "tokens": 11538,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "character",
+              0.7
+            ],
+            "risk": [
+              "needs page limit",
+              0.8
+            ],
+            "multihop": [
+              false,
+              0.7
+            ],
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.95
+            ],
+            "notes": [
+              false,
+              0.8
+            ],
+            "library": [
+              false,
+              0.9
+            ],
+            "summary": [
+              true,
+              0.5
+            ]
+          },
+          {
+            "0": [
+              0.1,
+              0.8
+            ],
+            "1": [
+              0.05,
+              0.85
+            ],
+            "2": [
+              0.05,
+              0.85
+            ],
+            "3": [
+              0.03,
+              0.88
+            ],
+            "enough": [
+              false,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.8
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.85
+            ],
+            "notes": [
+              true,
+              0.5
+            ],
+            "library": [
+              false,
+              0.88
+            ],
+            "summary": [
+              true,
+              0.55
+            ]
+          },
+          {
+            "0": [
+              0.1,
+              0.8
+            ],
+            "1": [
+              0.05,
+              0.85
+            ],
+            "2": [
+              0.05,
+              0.85
+            ],
+            "3": [
+              0.03,
+              0.88
+            ],
+            "enough": [
+              false,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.85
+            ],
+            "graph": [
+              true,
+              0.7
+            ],
+            "image": [
+              false,
+              0.85
+            ],
+            "notes": [
+              true,
+              0.5
+            ],
+            "library": [
+              false,
+              0.9
+            ],
+            "summary": [
+              true,
+              0.55
+            ]
+          },
+          {
+            "0": [
+              0.1,
+              0.8
+            ],
+            "1": [
+              0.05,
+              0.85
+            ],
+            "2": [
+              0.05,
+              0.85
+            ],
+            "3": [
+              0.03,
+              0.88
+            ],
+            "enough": [
+              false,
+              0.95
+            ],
+            "ahead": [
+              false,
+              0.6
+            ]
+          }
+        ],
+        "decision_cache_hits": 2,
+        "tool_cache_hits": 0
+      }
+    },
+    {
+      "question": "What do the two communities leave as gifts?",
+      "seconds": 11.234,
+      "recall": null,
+      "correct": true,
+      "faithful": true,
+      "spoiler_leak": false,
+      "routing": false,
+      "jev_cost_usd": 0.0,
+      "tokens": 9833,
+      "answer": "I'm not sure from the pages available.",
+      "sources": [],
+      "retrieved": [
+        [
+          "Reed Harbor",
+          1
+        ]
+      ],
+      "trace": {
+        "id": "c5425682a8ae42c38e65cb90a072d136",
+        "rounds": 3,
+        "tools": [
+          "vector",
+          "graph",
+          "vector",
+          "graph",
+          "vector",
+          "graph"
+        ],
+        "decider": "desktop",
+        "kind": "factual",
+        "retrieved": [
+          [
+            "Reed Harbor",
+            1
+          ]
+        ],
+        "planned_hops": 3,
+        "elapsed_ms": 11234,
+        "tokens": 9833,
+        "jev_tokens": 0,
+        "jev_cost_usd": 0.0,
+        "decisions": [
+          {
+            "retrieve": [
+              true,
+              0.97
+            ],
+            "kind": [
+              "cross-book",
+              0.5
+            ],
+            "risk": [
+              "needs page limit",
+              0.6
+            ],
+            "multihop": [
+              true,
+              0.8
+            ],
+            "vector": [
+              true,
+              0.93
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.9
+            ],
+            "notes": [
+              false,
+              0.85
+            ],
+            "library": [
+              true,
+              0.55
+            ],
+            "summary": [
+              false,
+              0.55
+            ]
+          },
+          {
+            "0": [
+              0.03,
+              0.95
+            ],
+            "enough": [
+              false,
+              0.97
+            ],
+            "ahead": [
+              false,
+              0.8
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.9
+            ],
+            "graph": [
+              true,
+              0.6
+            ],
+            "image": [
+              false,
+              0.8
+            ],
+            "notes": [
+              false,
+              0.6
+            ],
+            "library": [
+              false,
+              0.8
+            ],
+            "summary": [
+              true,
+              0.5
+            ]
+          },
+          {
+            "0": [
+              0.03,
+              0.95
+            ],
+            "enough": [
+              false,
+              0.97
+            ],
+            "ahead": [
+              false,
+              0.8
+            ]
+          },
+          {
+            "vector": [
+              true,
+              0.85
+            ],
+            "graph": [
+              true,
+              0.7
+            ],
+            "image": [
+              false,
+              0.8
+            ],
+            "notes": [
+              false,
+              0.6
+            ],
+            "library": [
+              false,
+              0.75
+            ],
+            "summary": [
+              true,
+              0.6
+            ]
+          },
+          {
+            "0": [
+              0.03,
+              0.95
+            ],
+            "enough": [
+              false,
+              0.97
+            ],
+            "ahead": [
+              false,
+              0.8
+            ]
+          }
+        ],
+        "decision_cache_hits": 2,
+        "tool_cache_hits": 0
+      }
+    }
+  ],
+  "decider": "desktop"
+}

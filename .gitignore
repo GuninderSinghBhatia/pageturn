@@ -13,7 +13,7 @@ dist-perf
 # rag-service (Python)
 rag-service/.venv/
 rag-service/data/
-rag-service/.env
+.env
 __pycache__/
 .pytest_cache/
 rag-service/docs/

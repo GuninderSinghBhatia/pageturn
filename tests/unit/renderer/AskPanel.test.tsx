@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
 import { DEFAULT_SETTINGS, type Settings } from '@shared/types'
-import type { RagIndexStatus } from '@shared/ipc'
+import type { RagAnswer, RagIndexStatus } from '@shared/ipc'
 import { AskPanel } from '@renderer/ask/AskPanel'
 import { useAskStore } from '@renderer/ask/askStore'
 import { useReaderStore } from '@renderer/stores/readerStore'
@@ -16,7 +16,8 @@ const api = {
     set: vi.fn(async (p: Partial<Settings>) => (stored = { ...stored, ...p }))
   },
   rag: {
-    ask: vi.fn(async () => answer),
+    health: vi.fn(async () => ({ ok: true, body: { agent: false } })),
+    ask: vi.fn(async (): Promise<RagAnswer> => answer),
     who: vi.fn(async () => ({ ...answer, related: [] })),
     indexStatus: vi.fn(async (): Promise<RagIndexStatus> => done),
     indexBook: vi.fn(async (): Promise<RagIndexStatus> => queued)
@@ -59,6 +60,50 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('AskPanel: Spoiler Shield', () => {
+  it('recaps through the visible page even with the shield off', async () => {
+    openBook({ 'book-1': false })
+    api.rag.health.mockResolvedValueOnce({ ok: true, body: { agent: true } })
+    render(<AskPanel />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Previously on' }))
+    await waitFor(() =>
+      expect(api.rag.ask).toHaveBeenCalledWith(expect.stringContaining('recap'), 10, 'book-1')
+    )
+    await screen.findByText('An answer.')
+    const shield = screen.getByRole('switch')
+    fireEvent.click(shield)
+    await waitFor(() => expect(shield.getAttribute('aria-checked')).toBe('true'))
+    expect(screen.getByText('An answer.')).toBeTruthy()
+  })
+
+  it('allows another question after a desktop request rejects', async () => {
+    openBook({ 'book-1': true })
+    api.rag.ask.mockRejectedValueOnce(new Error('Desktop connection lost'))
+    render(<AskPanel />)
+    fireEvent.change(await screen.findByLabelText('Question'), { target: { value: 'Who?' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
+    await screen.findByText('Desktop connection lost')
+    await ask('Try again')
+  })
+
+  it('keeps a citation from another book off the active book navigation', async () => {
+    openBook({ 'book-1': true })
+    api.rag.ask.mockResolvedValueOnce({
+      ok: true,
+      answer: 'Two keepers [S1] [S2]',
+      pages: [2],
+      citations: [
+        { id: 'S1', book: 'book-1', title: 'Harbor', page: 2 },
+        { id: 'S2', book: 'book-2', title: 'Orchard', page: 2 }
+      ]
+    })
+    render(<AskPanel />)
+    fireEvent.change(await screen.findByLabelText('Question'), { target: { value: 'Compare?' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
+    expect(await screen.findByRole('button', { name: 'Harbor, p. 2' })).toBeTruthy()
+    expect(screen.getByText('(Orchard, p. 2)')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Orchard, p. 2' })).toBeNull()
+  })
+
   it('waits for indexing, showing progress, then shows the Shield question', async () => {
     openBook()
     api.rag.indexStatus
@@ -131,6 +176,7 @@ describe('AskPanel: Spoiler Shield', () => {
     fireEvent.click(sw)
     await waitFor(() => expect(sw.getAttribute('aria-checked')).toBe('true'))
     expect(stored.spoilerShield).toEqual({ 'book-1': true })
+    expect(screen.queryByText('An answer.')).toBeNull()
     await ask('How does it end?')
     expect(api.rag.ask).toHaveBeenLastCalledWith('How does it end?', 10, 'book-1')
   })

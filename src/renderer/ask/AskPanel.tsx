@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { RagAnswer, RagRelated } from '@shared/ipc'
 import { useReaderStore } from '../stores/readerStore'
 import { useSettingsStore } from '../stores/settingsStore'
@@ -23,10 +23,19 @@ function pageLimit(): number {
   return on ? readingLimit(r) : (r.doc?.numPages ?? r.page)
 }
 
+type Citations = NonNullable<Extract<RagAnswer, { ok: true }>['citations']>
+
 type Result =
   | { kind: 'idle' }
   | { kind: 'loading' }
-  | { kind: 'answer'; answer: string; pages: number[]; related: RagRelated[] }
+  | {
+      kind: 'answer'
+      answer: string
+      pages: number[]
+      related: RagRelated[]
+      citations?: Citations
+      uncertain?: boolean
+    }
   | { kind: 'error'; message: string }
 
 /** Left drawer: ask the indexed book a question; page citations jump the reader there. */
@@ -38,17 +47,67 @@ export function AskPanel(): React.JSX.Element | null {
   const shieldMap = useSettingsStore((s) => s.settings.spoilerShield)
   const setSettings = useSettingsStore((s) => s.set)
   const shield = shieldFor(bookId, shieldMap)
+  const [agentEnabled, setAgentEnabled] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    let live = true
+    void window.api.rag
+      .health()
+      .then((r) => {
+        if (live)
+          setAgentEnabled(
+            r.ok &&
+              !!r.body &&
+              typeof r.body === 'object' &&
+              'agent' in r.body &&
+              r.body.agent === true
+          )
+      })
+      .catch(() => {
+        if (live) setAgentEnabled(false)
+      })
+    return () => {
+      live = false
+    }
+  }, [open])
   const [question, setQuestion] = useState('')
-  const [result, setResult] = useState<Result>({ kind: 'idle' })
+  const [response, setResponse] = useState<{
+    book: string | null
+    limit: number
+    result: Result
+  } | null>(null)
+  const latestRequest = useRef(0)
+  const result: Result =
+    response && response.book === bookId && response.limit <= pageLimit()
+      ? response.result
+      : { kind: 'idle' }
 
   /** Shows `label` in the input, then the call's answer (or its failure) in the body. */
-  const run = async (label: string, call: Promise<RagAnswer>): Promise<void> => {
+  const run = async (
+    label: string,
+    call: Promise<RagAnswer>,
+    limit = pageLimit()
+  ): Promise<void> => {
+    const request = ++latestRequest.current
+    const scope = { book: useReaderStore.getState().bookId, limit }
+    const show = (result: Result): void => setResponse({ ...scope, result })
     setQuestion(label)
-    setResult({ kind: 'loading' })
-    const r = await call
-    setResult(
+    show({ kind: 'loading' })
+    const r: RagAnswer = await call.catch((error: unknown) => ({
+      ok: false as const,
+      error: error instanceof Error ? error.message : String(error)
+    }))
+    if (request !== latestRequest.current) return
+    show(
       r.ok
-        ? { kind: 'answer', answer: r.answer, pages: r.pages, related: r.related ?? [] }
+        ? {
+            kind: 'answer',
+            answer: r.answer,
+            pages: r.pages,
+            related: r.related ?? [],
+            citations: r.citations,
+            uncertain: r.uncertain
+          }
         : { kind: 'error', message: r.error }
     )
   }
@@ -130,6 +189,30 @@ export function AskPanel(): React.JSX.Element | null {
               Spoiler Shield · {shield ? `answers use pages 1–${readingPage}` : 'whole book'}
             </span>
           </button>
+          {agentEnabled && (
+            <div className={styles.sources}>
+              <button
+                className={styles.cite}
+                disabled={result.kind === 'loading'}
+                onClick={() => {
+                  const q = 'Previously on this book: recap the story up to my current page.'
+                  void run(q, window.api.rag.ask(q, readingPage, bookId ?? undefined), readingPage)
+                }}
+              >
+                Previously on
+              </button>
+              <button
+                className={styles.cite}
+                disabled={result.kind === 'loading'}
+                onClick={() => {
+                  const q = 'Compare the themes in this book with the other books in my library.'
+                  void run(q, window.api.rag.ask(q, pageLimit(), bookId ?? undefined))
+                }}
+              >
+                Compare books
+              </button>
+            </div>
+          )}
           <form
             className={styles.form}
             onSubmit={(e) => {
@@ -158,16 +241,30 @@ export function AskPanel(): React.JSX.Element | null {
             {result.kind === 'error' && <p className={styles.error}>{result.message}</p>}
             {result.kind === 'answer' && (
               <>
-                <p className={styles.answer}>
-                  {splitCitations(result.answer).map((part, i) =>
-                    'page' in part ? (
-                      <button key={i} className={styles.cite} onClick={() => jump(part.page)}>
-                        {part.text.replace(/[()]/g, '').trim()}
-                      </button>
-                    ) : (
-                      <span key={i}>{part.text}</span>
-                    )
-                  )}
+                <p className={result.uncertain ? styles.hint : styles.answer}>
+                  {result.citations
+                    ? result.answer.split(/(\[S\d+\])/g).map((text, i) => {
+                        const source = result.citations?.find((c) => `[${c.id}]` === text)
+                        if (!source) return <span key={i}>{text}</span>
+                        const label = `${source.title}${source.chapter ? `, ${source.chapter}` : ''}, p. ${source.page}`
+                        return result.pages.includes(source.page) &&
+                          (source.app_book ?? source.book) === bookId ? (
+                          <button key={i} className={styles.cite} onClick={() => jump(source.page)}>
+                            {label}
+                          </button>
+                        ) : (
+                          <span key={i}>({label})</span>
+                        )
+                      })
+                    : splitCitations(result.answer).map((part, i) =>
+                        'page' in part ? (
+                          <button key={i} className={styles.cite} onClick={() => jump(part.page)}>
+                            {part.text.replace(/[()]/g, '').trim()}
+                          </button>
+                        ) : (
+                          <span key={i}>{part.text}</span>
+                        )
+                      )}
                 </p>
                 {result.pages.length > 0 && (
                   <div className={styles.sources}>

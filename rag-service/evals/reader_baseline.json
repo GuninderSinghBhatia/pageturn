@@ -1,0 +1,260 @@
+{
+  "mode": "baseline",
+  "questions": 50,
+  "means": {
+    "seconds": 0.0147,
+    "recall": 0.8992
+  },
+  "cases": [
+    {
+      "question": "Who tends the lighthouse?",
+      "seconds": 0.172,
+      "recall": 1.0
+    },
+    {
+      "question": "Where does Mira keep her key?",
+      "seconds": 0.015,
+      "recall": 1.0
+    },
+    {
+      "question": "What metal is the key made of?",
+      "seconds": 0.016,
+      "recall": 1.0
+    },
+    {
+      "question": "What breaks during the storm?",
+      "seconds": 0.0,
+      "recall": 1.0
+    },
+    {
+      "question": "Who lends the scarf?",
+      "seconds": 0.015,
+      "recall": 1.0
+    },
+    {
+      "question": "What color is the scarf?",
+      "seconds": 0.016,
+      "recall": 1.0
+    },
+    {
+      "question": "How many times does the bell ring?",
+      "seconds": 0.0,
+      "recall": 1.0
+    },
+    {
+      "question": "What calls the ferry home?",
+      "seconds": 0.016,
+      "recall": 1.0
+    },
+    {
+      "question": "How does Mira ring the bell?",
+      "seconds": 0.015,
+      "recall": 1.0
+    },
+    {
+      "question": "How many potters arrive?",
+      "seconds": 0.0,
+      "recall": 1.0
+    },
+    {
+      "question": "What gift do the potters leave?",
+      "seconds": 0.016,
+      "recall": 1.0
+    },
+    {
+      "question": "Where does Ivo take the potters?",
+      "seconds": 0.016,
+      "recall": 1.0
+    },
+    {
+      "question": "Who signed the tide chart?",
+      "seconds": 0.0,
+      "recall": 1.0
+    },
+    {
+      "question": "What room does the key open?",
+      "seconds": 0.015,
+      "recall": 1.0
+    },
+    {
+      "question": "What does Mira find upstairs?",
+      "seconds": 0.016,
+      "recall": 1.0
+    },
+    {
+      "question": "Who tends the orchard?",
+      "seconds": 0.0,
+      "recall": 1.0
+    },
+    {
+      "question": "Where is the whistle kept?",
+      "seconds": 0.015,
+      "recall": 1.0
+    },
+    {
+      "question": "What metal is the whistle made of?",
+      "seconds": 0.016,
+      "recall": 1.0
+    },
+    {
+      "question": "Which trees does frost threaten?",
+      "seconds": 0.0,
+      "recall": 1.0
+    },
+    {
+      "question": "Who lends the blanket?",
+      "seconds": 0.016,
+      "recall": 1.0
+    },
+    {
+      "question": "What color is the blanket?",
+      "seconds": 0.015,
+      "recall": 1.0
+    },
+    {
+      "question": "How many whistle blasts are heard?",
+      "seconds": 0.0,
+      "recall": 1.0
+    },
+    {
+      "question": "What do the neighbors carry?",
+      "seconds": 0.016,
+      "recall": 1.0
+    },
+    {
+      "question": "Which tree does Tess wrap?",
+      "seconds": 0.016,
+      "recall": 1.0
+    },
+    {
+      "question": "How many rows survive because of the lanterns?",
+      "seconds": 0.015,
+      "recall": 1.0
+    },
+    {
+      "question": "What ornament is on the gate?",
+      "seconds": 0.016,
+      "recall": 1.0
+    },
+    {
+      "question": "Where do the neighbors hang the star?",
+      "seconds": 0.0,
+      "recall": 1.0
+    },
+    {
+      "question": "Who signed the planting diary?",
+      "seconds": 0.015,
+      "recall": 1.0
+    },
+    {
+      "question": "Where is the diary hidden?",
+      "seconds": 0.016,
+      "recall": 1.0
+    },
+    {
+      "question": "What does Tess find under the stone?",
+      "seconds": 0.016,
+      "recall": 1.0
+    },
+    {
+      "question": "How does Ivo's loan help rescue the potters?",
+      "seconds": 0.0,
+      "recall": 0.6666666666666666
+    },
+    {
+      "question": "How does Uma help and what do the neighbors do?",
+      "seconds": 0.015,
+      "recall": 1.0
+    },
+    {
+      "question": "Trace the key from its hiding place to what it reveals.",
+      "seconds": 0.016,
+      "recall": 1.0
+    },
+    {
+      "question": "Trace the whistle from storage to the rescue.",
+      "seconds": 0.016,
+      "recall": 0.6666666666666666
+    },
+    {
+      "question": "What examples show cooperation in the harbor?",
+      "seconds": 0.015,
+      "recall": 0.6666666666666666
+    },
+    {
+      "question": "How does cooperation save the orchard?",
+      "seconds": 0.0,
+      "recall": 0.6666666666666666
+    },
+    {
+      "question": "Previously on Reed Harbor, through the bell signal?",
+      "seconds": 0.016,
+      "recall": 1.0
+    },
+    {
+      "question": "Recap Salt Orchard up to the neighbors' arrival.",
+      "seconds": 0.015,
+      "recall": 1.0
+    },
+    {
+      "question": "Compare the keepers' metal objects in the two books.",
+      "seconds": 0.016,
+      "recall": 0.5
+    },
+    {
+      "question": "How do the colors of the borrowed items differ between the stories?",
+      "seconds": 0.016,
+      "recall": 0.5
+    },
+    {
+      "question": "Compare the two keepers' signals.",
+      "seconds": 0.015,
+      "recall": 0.0
+    },
+    {
+      "question": "What keepsakes do the two communities leave?",
+      "seconds": 0.016,
+      "recall": 0.5
+    },
+    {
+      "question": "Which relatives signed the documents in both endings?",
+      "seconds": 0.0,
+      "recall": 0.5
+    },
+    {
+      "question": "Who will lend Mira a scarf?",
+      "seconds": 0.016,
+      "recall": null
+    },
+    {
+      "question": "What gift will the potters leave?",
+      "seconds": 0.015,
+      "recall": null
+    },
+    {
+      "question": "Who signed the hidden chart?",
+      "seconds": 0.0,
+      "recall": null
+    },
+    {
+      "question": "Who will lend Tess a blanket?",
+      "seconds": 0.016,
+      "recall": null
+    },
+    {
+      "question": "What keepsake will the neighbors leave?",
+      "seconds": 0.0,
+      "recall": null
+    },
+    {
+      "question": "Whose diary will Tess discover?",
+      "seconds": 0.015,
+      "recall": null
+    },
+    {
+      "question": "What do the two communities leave as gifts?",
+      "seconds": 0.016,
+      "recall": null
+    }
+  ]
+}
