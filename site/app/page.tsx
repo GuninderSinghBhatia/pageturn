@@ -172,49 +172,15 @@ export default async function Home(): Promise<React.JSX.Element> {
             </div>
           </div>
         </section>
-        <section id="agentic-rag" aria-labelledby="agentic-title" className="scroll-mt-20 bg-ink px-6 py-16 text-white md:py-24">
-          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:gap-20">
-            <div>
-              <h2 id="agentic-title" className="text-4xl leading-tight font-semibold tracking-[-0.035em] md:text-5xl">Agentic RAG for<br />Ask the book<span className="text-orange-400">.</span></h2>
-              <p className="mt-5 max-w-lg leading-relaxed text-white/80">
-                Ask how two books describe the same character. The agent can split your question,
-                search each book up to your saved page, and check the passages before answering with citations.
-              </p>
-              <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/75">
-                The Windows app includes local book search. Agentic Ask requires the optional Python service and a configured AI provider.
-              </p>
-              <a className="mt-5 inline-block font-medium text-white underline decoration-orange-400 underline-offset-4 hover:decoration-white" href={`${REPO}/tree/main/rag-service#agentic-ask`}>Set up agentic Ask</a>
-            </div>
-            <div>
-              <h3 className="text-xl font-semibold">How the agent scored</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/75">Claude answered 50 questions across two synthetic books. The team also used these questions to tune the agent.</p>
-              <dl className="mt-5 divide-y divide-white/20 border-y border-white/20">
-                {[
-                  ['Correct answers', '45 of 50'],
-                  ['Answers faithful to the evidence', '47 of 50'],
-                  ['Average page recall', '96.51%'],
-                  ['Spoiler leaks on seven test cases', '0 of 7'],
-                  ['95th-percentile answer time', '12.8 s']
-                ].map(([label, value]) => (
-                  <div key={label} className="flex items-baseline justify-between gap-5 py-3">
-                    <dt className="text-sm text-white/85">{label}</dt>
-                    <dd className="shrink-0 font-semibold tabular-nums">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <a className="mt-4 inline-block text-sm text-white/85 underline underline-offset-4 hover:text-white" href={`${REPO}/blob/220c200/rag-service/evals/reader_claude_optimized.json`}>View all 50 results</a>
-            </div>
-          </div>
-        </section>
         {/* How it works: the RAG pipeline and what it scored on a golden set. */}
         <section id="rag" className="scroll-mt-24 border-t border-ink/8 px-6 py-20 md:py-28">
           <div className="mx-auto max-w-6xl">
             <div className="mx-auto max-w-2xl text-center">
               <Heading first="Built on RAG." second="Measured on a" accent="golden set." className="text-4xl leading-[1.05] md:text-5xl" />
               <p className="mt-5 text-base text-ink-soft">
-                Ask the book is retrieval augmented generation with Self-RAG checks: the model never
-                answers from memory, only from passages found in your book, and the answer is
-                checked against those passages before you see it.
+                Plain RAG searches for relevant passages. Self-RAG checks whether they support
+                the answer. Agentic RAG can split a question, choose which books to search,
+                and look again when the first passages fall short.
               </p>
             </div>
 
@@ -228,28 +194,60 @@ export default async function Home(): Promise<React.JSX.Element> {
               ))}
             </ol>
 
-            <div className="mx-auto mt-14 max-w-3xl">
-              <table className="w-full text-left text-sm tabular-nums">
-                <caption className="mb-4 text-left text-base font-semibold text-ink">
-                  Plain RAG vs Self-RAG, same book, same questions
+            <div id="agentic-rag" className="mx-auto mt-14 max-w-3xl scroll-mt-28">
+              <h3 className="mb-3 text-2xl font-semibold tracking-tight sm:text-3xl">Plain RAG vs Self-RAG vs Agentic RAG</h3>
+              <p className="mb-5 text-sm text-ink-soft">Each benchmark compares two approaches on the same questions. A dash marks an approach that wasn’t tested on that set.</p>
+              <table className="w-full table-fixed text-left text-sm tabular-nums">
+                <caption className="sr-only">
+                  Retrieval benchmarks
                 </caption>
+                <colgroup><col className="w-[40%]" /><col /><col /><col /></colgroup>
                 <thead className="text-xs text-ink-soft">
                   <tr className="border-b border-ink/10">
                     <th scope="col" className="py-2 font-medium">Measure</th>
                     <th scope="col" className="py-2 text-right font-medium">Plain RAG</th>
-                    <th scope="col" className="py-2 pl-4 text-right font-medium">Self-RAG</th>
+                    <th scope="col" className="py-2 pl-1 text-right font-medium">Self-RAG</th>
+                    <th scope="col" className="py-2 pl-1 text-right font-semibold text-brand">Agentic RAG</th>
                   </tr>
                 </thead>
                 <tbody>
+                  <tr><th scope="rowgroup" colSpan={4} className="bg-canvas-2 px-3 py-3">Reader questions · two short books</th></tr>
+                  {[
+                    ['Correct answers', '39/50', '45/50'],
+                    ['Answers faithful to the evidence', '44/50', '47/50'],
+                    ['Average page recall', '89.92%', '96.51%'],
+                    ['Spoiler leaks', '0/7', '0/7'],
+                    ['95th-percentile answer time', '5.25 s', '12.80 s']
+                  ].map(([label, plain, agent]) => (
+                    <tr key={label} className="border-b border-ink/8">
+                      <th scope="row" className="py-3 pr-3 font-normal text-ink-soft">{label}</th>
+                      <td className="text-right">{plain}</td>
+                      <td className="text-right">—</td>
+                      <td className="text-right font-semibold text-brand">{agent}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tbody>
+                  <tr><th scope="rowgroup" colSpan={4} className="bg-canvas-2 px-3 py-3">Passage search · one technical book</th></tr>
                   {RESULTS.map((r) => (
                     <tr key={r.label} className="border-b border-ink/8">
                       <th scope="row" className="py-3 pr-4 font-normal text-ink-soft">{r.label}</th>
                       <td className="py-3 text-right text-ink-soft">{r.plain}</td>
-                      <td className="py-3 pl-4 text-right font-semibold text-ink">{r.self}</td>
+                      <td className="py-3 pl-1 text-right font-semibold text-ink">{r.self}</td>
+                      <td className="text-right">—</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              <p className="mt-5 text-sm text-ink-soft">
+                On the 50 reader questions, the agent got six more answers right than plain retrieval.
+                Claude used two synthetic books, and the same questions were used for tuning.
+                Agentic Ask requires the optional Python service.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-brand underline underline-offset-4">
+                <a href={`${REPO}/blob/220c200/rag-service/evals/reader_claude_optimized.json`}>View all 50 agent results</a>
+                <a href={`${REPO}/tree/main/rag-service#agentic-ask`}>Set up agentic Ask</a>
+              </div>
               <p className="mt-4 text-sm text-ink-soft">
                 The checks cost about 0.8 s and 500 extra tokens per question. They find the right
                 page a little more often, answer more questions, and stop searching the book for
