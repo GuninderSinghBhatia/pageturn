@@ -8,15 +8,21 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://pageturn-wh
  * The newest release's version, e.g. "2.0.1", fetched from GitHub at most once an hour.
  * Returns null when GitHub can't be reached, and the page simply leaves the version out.
  */
-export async function latestVersion(): Promise<string | null> {
+export async function latestInstaller(): Promise<string | null> {
   try {
     const res = await fetch(
       'https://api.github.com/repos/GuninderSinghBhatia/pageturn/releases/latest',
       { headers: { Accept: 'application/vnd.github+json' }, next: { revalidate: 3600 } }
     )
     if (!res.ok) return null
-    const { tag_name } = (await res.json()) as { tag_name?: string }
-    return tag_name ? tag_name.replace(/^v/, '') : null
+    const { tag_name, assets } = (await res.json()) as {
+      tag_name?: string
+      assets?: { name: string; size: number }[]
+    }
+    const installer = assets?.find((asset) => asset.name === 'PageTurn-Setup.exe')
+    return tag_name && installer
+      ? `${tag_name} · ${Math.round(installer.size / 1_000_000)} MB`
+      : null
   } catch {
     return null
   }

@@ -4,7 +4,7 @@ import { FeatureShowcase, type Feature } from '@/components/FeatureShowcase'
 import { Footer } from '@/components/Footer'
 import { Nav } from '@/components/Nav'
 import { TourVideo } from '@/components/TourVideo'
-import { DOWNLOAD_URL, latestVersion } from '@/lib/site'
+import { DOWNLOAD_URL, latestInstaller, REPO } from '@/lib/site'
 
 export const revalidate = 3600
 
@@ -93,7 +93,7 @@ function Heading({
 }
 
 export default async function Home(): Promise<React.JSX.Element> {
-  const version = await latestVersion()
+  const installer = await latestInstaller()
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
@@ -105,14 +105,12 @@ export default async function Home(): Promise<React.JSX.Element> {
           <div className="relative mx-auto max-w-5xl">
             <div className="settle flex flex-col items-center text-center">
               <a
-                href="#rag"
+                href="#agentic-rag"
                 className="mb-7 inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-0.5 rounded-full border border-ink/10 bg-white px-3.5 py-1.5 text-sm text-ink-soft transition-colors hover:border-ink/20 hover:text-ink"
               >
-                <span className="font-semibold text-ink">A RAG app</span>
+                <span className="font-semibold text-ink">Agentic RAG</span>
                 <span aria-hidden>·</span>
-                vector RAG + Self-RAG
-                <span aria-hidden>·</span>
-                <span className="tabular-nums">84% on a golden set</span>
+                See the 50-question benchmark
                 <span aria-hidden className="text-spark">→</span>
               </a>
               <Heading
@@ -134,7 +132,7 @@ export default async function Home(): Promise<React.JSX.Element> {
                 </a>
               </div>
               <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-ink-soft">
-                {['Free, no account', `Windows 10 and 11 · 163 MB${version ? ` · v${version}` : ''}`, 'No spoilers past your page'].map(
+                {['Free, no account', `Windows 10 and 11 · x64${installer ? ` · ${installer}` : ''}`, 'No spoilers past your page'].map(
                   (t) => (
                     <li key={t} className="flex items-center gap-1.5 tabular-nums">
                       <CheckCircle size={16} weight="fill" className="shrink-0 text-brand" aria-hidden />
@@ -171,6 +169,40 @@ export default async function Home(): Promise<React.JSX.Element> {
                 answer is written by the AI you pick in Settings (your Claude or ChatGPT plan, or an
                 API key).
               </p>
+            </div>
+          </div>
+        </section>
+        <section id="agentic-rag" aria-labelledby="agentic-title" className="scroll-mt-20 bg-ink px-6 py-16 text-white md:py-24">
+          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:gap-20">
+            <div>
+              <h2 id="agentic-title" className="text-4xl leading-tight font-semibold tracking-[-0.035em] md:text-5xl">Agentic RAG for<br />Ask the book<span className="text-orange-400">.</span></h2>
+              <p className="mt-5 max-w-lg leading-relaxed text-white/80">
+                Ask how two books describe the same character. The agent can split your question,
+                search each book up to your saved page, and check the passages before answering with citations.
+              </p>
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/75">
+                The Windows app includes local book search. Agentic Ask requires the optional Python service and a configured AI provider.
+              </p>
+              <a className="mt-5 inline-block font-medium text-white underline decoration-orange-400 underline-offset-4 hover:decoration-white" href={`${REPO}/tree/main/rag-service#agentic-ask`}>Set up agentic Ask</a>
+            </div>
+            <div>
+              <h3 className="text-xl font-semibold">How the agent scored</h3>
+              <p className="mt-2 text-sm leading-relaxed text-white/75">Claude answered 50 questions across two synthetic books. The team also used these questions to tune the agent.</p>
+              <dl className="mt-5 divide-y divide-white/20 border-y border-white/20">
+                {[
+                  ['Correct answers', '45 of 50'],
+                  ['Answers faithful to the evidence', '47 of 50'],
+                  ['Average page recall', '96.51%'],
+                  ['Spoiler leaks on seven test cases', '0 of 7'],
+                  ['95th-percentile answer time', '12.8 s']
+                ].map(([label, value]) => (
+                  <div key={label} className="flex items-baseline justify-between gap-5 py-3">
+                    <dt className="text-sm text-white/85">{label}</dt>
+                    <dd className="shrink-0 font-semibold tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <a className="mt-4 inline-block text-sm text-white/85 underline underline-offset-4 hover:text-white" href={`${REPO}/blob/220c200/rag-service/evals/reader_claude_optimized.json`}>View all 50 results</a>
             </div>
           </div>
         </section>
