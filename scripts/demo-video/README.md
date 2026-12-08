@@ -1,5 +1,11 @@
 # Demo video
 
+The current launch film uses the recorded reader clips, the saved Claude agent evaluation,
+and an original synthesized soundtrack. On Windows with FFmpeg, Pillow and NumPy installed,
+run `python scripts/demo-video/launch.py` from the repository root to rebuild the film and poster.
+The capture and legacy composition commands below can regenerate the source clips. Run
+`launch.py` last to produce the current website film.
+
 Films the real PageTurn app and edits it into the website's videos (`site/public/video/`).
 
 ```

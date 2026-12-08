@@ -21,7 +21,7 @@ export function TourVideo(): React.JSX.Element {
         <span className="flex min-w-0 items-center gap-2">
           <Image src="/logo.png" alt="" width={14} height={14} className="shrink-0 rounded-sm" />
           <span className="truncate">
-            <span className="hidden sm:inline">PageTurn · </span>Alice&rsquo;s Adventures in Wonderland
+            <span className="hidden sm:inline">PageTurn · </span>Product film
           </span>
         </span>
         <span className="flex items-center gap-4" aria-hidden>
@@ -33,14 +33,14 @@ export function TourVideo(): React.JSX.Element {
       <video
         ref={ref}
         className="block aspect-video w-full rounded-xl bg-ink"
-        src="/video/demo.mp4"
-        poster="/video/poster.jpg"
+        src="/video/demo.mp4?v=agentic-1"
+        poster="/video/poster.jpg?v=agentic-1"
         muted
         loop
         playsInline
         controls
         preload="metadata"
-        aria-label="PageTurn tour: opening a book, turning pages, highlighting, notes, Ask the book, Who is this, Wikipedia look up, pen, bookmarks, themes, zoom and the notebook"
+        aria-label="PageTurn product film with reader footage, agentic Ask test results, and instrumental music"
       />
     </div>
   )
