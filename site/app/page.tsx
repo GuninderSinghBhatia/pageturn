@@ -39,23 +39,13 @@ const PIPELINE = [
     body: 'The book is split into 500 character passages and embedded with all-MiniLM-L6-v2 on your own computer. A question finds its closest passages in milliseconds.'
   },
   {
-    step: 'Self-RAG checks',
+    step: 'Check the passages',
     body: 'A second small model reads each passage with the question and keeps only the ones that answer it. If none do, the question is rewritten and searched once more; if still none, Ask says it does not know.'
   },
   {
     step: 'Grounded answer',
     body: 'Only the kept passages go to the model, which answers and cites every page. A last check looks for claims no passage backs and rewrites the answer without them. Spoiler Shield drops anything past your page.'
   }
-]
-
-/** Golden-set results: plain RAG vs the same search with the Self-RAG checks. */
-const RESULTS = [
-  { label: 'Right page in the top three passages (hit@3)', plain: '80%', self: '84%' },
-  { label: 'Questions answered instead of “I don’t know”', plain: '88%', self: '96%' },
-  { label: 'Answers with every claim backed by a passage', plain: '86%', self: '83–92%' },
-  { label: 'Small talk (“thanks!”) answered without searching', plain: '0 of 5', self: '5 of 5' },
-  { label: 'Off-topic questions refused', plain: '8 of 8', self: '8 of 8' },
-  { label: 'Time per question', plain: '1.2 s', self: '2.0 s' }
 ]
 
 const schema = {
@@ -178,8 +168,7 @@ export default async function Home(): Promise<React.JSX.Element> {
             <div className="mx-auto max-w-2xl text-center">
               <Heading first="Built on RAG." second="Measured on a" accent="golden set." className="text-4xl leading-[1.05] md:text-5xl" />
               <p className="mt-5 text-base text-ink-soft">
-                Plain RAG searches for relevant passages. Self-RAG checks whether they support
-                the answer. Agentic RAG can split a question, choose which books to search,
+                Plain RAG searches for relevant passages. Agentic RAG can split a question, choose which books to search,
                 and look again when the first passages fall short.
               </p>
             </div>
@@ -195,23 +184,21 @@ export default async function Home(): Promise<React.JSX.Element> {
             </ol>
 
             <div id="agentic-rag" className="mx-auto mt-14 max-w-3xl scroll-mt-28">
-              <h3 className="mb-3 text-2xl font-semibold tracking-tight sm:text-3xl">Plain RAG vs Self-RAG vs Agentic RAG</h3>
-              <p className="mb-5 text-sm text-ink-soft">Each benchmark compares two approaches on the same questions. A dash marks an approach that wasn’t tested on that set.</p>
+              <h3 className="mb-3 text-2xl font-semibold tracking-tight sm:text-3xl">Plain RAG vs Agentic RAG</h3>
+              <p className="mb-5 text-sm text-ink-soft">Claude answered the same 50 questions about two synthetic books in both runs. The questions were also used for tuning.</p>
               <table className="w-full table-fixed text-left text-sm tabular-nums">
                 <caption className="sr-only">
                   Retrieval benchmarks
                 </caption>
-                <colgroup><col className="w-[40%]" /><col /><col /><col /></colgroup>
+                <colgroup><col className="w-1/2" /><col /><col /></colgroup>
                 <thead className="text-xs text-ink-soft">
                   <tr className="border-b border-ink/10">
                     <th scope="col" className="py-2 font-medium">Measure</th>
                     <th scope="col" className="py-2 text-right font-medium">Plain RAG</th>
-                    <th scope="col" className="py-2 pl-1 text-right font-medium">Self-RAG</th>
                     <th scope="col" className="py-2 pl-1 text-right font-semibold text-brand">Agentic RAG</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="rowgroup" colSpan={4} className="bg-canvas-2 px-3 py-3">Reader questions · two short books</th></tr>
                   {[
                     ['Correct answers', '39/50', '45/50'],
                     ['Answers faithful to the evidence', '44/50', '47/50'],
@@ -222,48 +209,15 @@ export default async function Home(): Promise<React.JSX.Element> {
                     <tr key={label} className="border-b border-ink/8">
                       <th scope="row" className="py-3 pr-3 font-normal text-ink-soft">{label}</th>
                       <td className="text-right">{plain}</td>
-                      <td className="text-right">—</td>
                       <td className="text-right font-semibold text-brand">{agent}</td>
                     </tr>
                   ))}
                 </tbody>
-                <tbody>
-                  <tr><th scope="rowgroup" colSpan={4} className="bg-canvas-2 px-3 py-3">Passage search · one technical book</th></tr>
-                  {RESULTS.map((r) => (
-                    <tr key={r.label} className="border-b border-ink/8">
-                      <th scope="row" className="py-3 pr-4 font-normal text-ink-soft">{r.label}</th>
-                      <td className="py-3 text-right text-ink-soft">{r.plain}</td>
-                      <td className="py-3 pl-1 text-right font-semibold text-ink">{r.self}</td>
-                      <td className="text-right">—</td>
-                    </tr>
-                  ))}
-                </tbody>
               </table>
-              <p className="mt-5 text-sm text-ink-soft">
-                On the 50 reader questions, the agent got six more answers right than plain retrieval.
-                Claude used two synthetic books, and the same questions were used for tuning.
-                Agentic Ask requires the optional Python service.
-              </p>
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-brand underline underline-offset-4">
                 <a href={`${REPO}/blob/220c200/rag-service/evals/reader_claude_optimized.json`}>View all 50 agent results</a>
                 <a href={`${REPO}/tree/main/rag-service#agentic-ask`}>Set up agentic Ask</a>
               </div>
-              <p className="mt-4 text-sm text-ink-soft">
-                The checks cost about 0.8 s and 500 extra tokens per question. They find the right
-                page a little more often, answer more questions, and stop searching the book for
-                small talk. Backed-claim scores moved between 83% and 92% across two runs, against
-                86% for plain RAG: no clear gain there yet. Spoiler Shield held on every run: no
-                answer cited a page past the reader.
-              </p>
-              <p className="mt-6 text-xs text-ink-soft">
-                Measured on a 991 page technical book (2,990 passages) with 25 questions whose page
-                numbers were checked against the PDF, plus 8 off-topic questions and 5 chat
-                messages. The set is small, so one question moves a score by 4 points. Backed claims
-                were judged by a different model (Qwen) from the one that answered, so no model
-                grades its own work. Scored with the Python version (FastAPI, LangGraph, Chroma,
-                gpt-oss on Groq); the app runs the same search in Rust and finds the same pages (21
-                of 25 in both).
-              </p>
             </div>
           </div>
         </section>
